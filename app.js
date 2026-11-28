@@ -47,7 +47,16 @@ const footer=()=>`<div class="footer"><strong>Sản phẩm thuộc sáng kiến 
 const head=(title,desc)=>`<div class="page-head"><h1>${title}</h1><p>${desc}</p></div>`;
 function home(){return `<section class="hero hero-photo"><div class="hero-overlay" aria-hidden="true"></div><div id="homeGreeting" class="home-greeting" aria-live="polite">Chào mừng các em đến với sổ tay! 👋</div><div class="eyebrow">NỀN TẢNG HỌC TẬP SỐ</div><h1>Khám phá Khoa học tự nhiên 9<br>Phân môn Vật lí</h1><p>Sổ tay kiến thức, hình ảnh trực quan, học tập tương tác và công cụ tổ chức trò chơi cho giáo viên. Sử dụng được trên điện thoại và máy tính.</p></section><div class="section-head"><h2>Chọn khu vực</h2></div><div class="tiles"><a class="tile" href="#student">${icon3("student","tile-illustration")}<h3>Dành cho học sinh</h3><p>17 bài học, sổ tay kiến thức, mô phỏng, trò chơi và bài tập.</p><div class="buttons"><span class="action">Bắt đầu học →</span></div></a><a class="tile" href="#teacher">${icon3("teacher","tile-illustration")}<h3>Dành cho giáo viên</h3><p>Vòng quay, đồng hồ, trò chơi 4 đội và các mẫu có thể tái sử dụng qua nhiều bài, nhiều lớp.</p><div class="buttons"><span class="action secondary">Mở kho công cụ →</span></div></a></div><div class="section-head"><h2>Sổ tay kiến thức</h2></div><div class="card"><h3>📖 Sổ tay Khoa học tự nhiên 9 (Phân môn Vật lí)</h3><p>17 bài kiến thức tóm tắt, sơ đồ trực quan và hoạt động học tập.</p><div class="buttons"><a class="action secondary" href="#notebook">Xem toàn bộ sổ tay →</a></div></div>${footer()}`}
 function student(){return `${head('🎒 Góc học tập của em','Học bài, khám phá thí nghiệm, làm bài và tự kiểm tra kiến thức.')}
-<div class="card"><h3>✨ Bài học mẫu đã thiết kế lại</h3><p>Bài 2. Động năng – Thế năng: có kiến thức trọng tâm, công thức và hình minh họa.</p><div class="buttons"><a href="#lesson/2" class="action">Mở Bài 2 →</a><a href="#catalog" class="action secondary">Xem 17 bài học</a></div></div>
+
+<div class="card">
+  <h3>✨ Khám phá thế giới Vật lí 9</h3>
+  <p>Khám phá 17 bài học với sổ tay kiến thức, video, thí nghiệm mô phỏng, bài tập và trò chơi tương tác giúp việc học trở nên sinh động, dễ hiểu và thú vị hơn.</p>
+  <div class="buttons">
+    <a href="#catalog" class="action">Khám phá 17 bài học →</a>
+    <a href="#notebook" class="action secondary">Mở sổ tay kiến thức →</a>
+  </div>
+</div>
+
 <div class="section-head"><h2>Sổ tay kiến thức</h2></div><div class="card"><h3>📖 Toàn bộ sổ tay 17 bài</h3><p>Xem các trang tóm tắt, chọn bài để đọc nội dung, xem công thức và học liệu tương tác.</p><div class="buttons"><a class="action" href="#notebook">Mở sổ tay kiến thức →</a></div></div><div class="section-head"><h2>Học tập theo hoạt động</h2></div><div class="grid3"><div class="card feature">${icon3("book")}<div><b>Kiến thức</b><p>Tóm tắt kiến thức và sơ đồ minh họa.</p></div></div><div class="card feature">${icon3("flask")}<div><b>Thí nghiệm</b><p>Mở liên kết mô phỏng đã gắn.</p></div></div><div class="card feature">${icon3("quiz")}<div><b>Bài tập</b><p>Luyện tập 3 câu tự luận mỗi bài với gợi ý và đáp án tham khảo.</p></div></div></div>${footer()}`}
 function catalog(){return `${head('📚 Mục lục 17 bài','Chọn bài học để xem kiến thức và hoạt động tương tác.')}
 <label for="searchBox" class="eyebrow">Tìm bài học</label><input class="search" id="searchBox" placeholder="Nhập tên bài hoặc số bài…" autocomplete="off"><div class="lesson-list" id="lessonList"></div>${footer()}`}
