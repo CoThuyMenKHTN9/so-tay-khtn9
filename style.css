@@ -262,4 +262,32 @@ body{background:radial-gradient(ellipse at 15% 0%,#cff8ff,transparent 45%),linea
     text-decoration: none;
     color: #0878aa;
 }
+
+/* Nút nâng cấp ứng dụng */
+.upgrade-app-btn {
+  background: linear-gradient(135deg, #12b886, #087f8c);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.upgrade-app-btn:hover {
+  filter: brightness(1.08);
+}
+
+.upgrade-app-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+@media (max-width: 600px) {
+  .upgrade-app-btn {
+    padding: 8px;
+    font-size: 12px;
+  }
+}
   
