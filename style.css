@@ -290,4 +290,40 @@ body{background:radial-gradient(ellipse at 15% 0%,#cff8ff,transparent 45%),linea
     font-size: 12px;
   }
 }
+
+/* Nút nâng cấp ứng dụng */
+.upgrade-app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #74d7bd;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #16a873, #078c9c);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 130, 120, 0.12);
+}
+
+.upgrade-app-btn:hover {
+  filter: brightness(1.07);
+}
+
+.upgrade-app-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+@media (max-width: 600px) {
+  .upgrade-app-btn {
+    padding: 8px;
+    font-size: 12px;
+  }
+}
   
