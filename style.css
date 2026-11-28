@@ -254,4 +254,12 @@ body{background:radial-gradient(ellipse at 15% 0%,#cff8ff,transparent 45%),linea
     font-size: 10px;
   }
 }
+
+/* Nút Liên hệ Zalo không có gạch chân */
+.bottom-nav .nav-contact,
+.bottom-nav .nav-contact:hover,
+.bottom-nav .nav-contact:visited {
+    text-decoration: none;
+    color: #0878aa;
+}
   
