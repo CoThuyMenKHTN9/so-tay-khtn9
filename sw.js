@@ -1,5 +1,5 @@
 /* Sổ tay KHTN9 v2.8: bộ nhớ đệm bền vững, không tải trước trò chơi nặng. */
-const CACHE='sotay-khtn9-v2-8-5';
+const CACHE='sotay-khtn9-v2-8-6';
 const PREFIX='sotay-khtn9-';
 const CORE=['./','./index.html','./style.css','./app.js','./teacher-auth.js','./onboarding.js','./data.js','./media.js','./simulations.js','./games.js','./game-catalog.js','./practice-data.js','./question-config.js','./question-sync.js','./analytics-config.js','./analytics.js','./manifest.webmanifest','./assets/logo-co-thuy-men.webp','./assets/hero-kham-pha-vat-ly.webp','./assets/student-3d.webp','./assets/teacher-3d.webp','./assets/book-3d.webp','./assets/game-tools-3d.webp','./assets/assistant-3d.webp'];
 const LESSONS=Array.from({length:17},(_,i)=>'./assets/lesson'+String(i+1).padStart(2,'0')+'.webp');
