@@ -1,6 +1,6 @@
 
 {
-  "version": "2.8.5",
+  "version": "2.8.6",
   "releaseDate": "2026-11-28",
-  "notes": "Bổ sung chức năng kiểm tra và hiển thị phiên bản ứng dụng."
+  "notes": "Chuẩn hóa giao diện Góc học tập của em, loại bỏ nội dung trùng lặp và cập nhật phần giới thiệu công cụ giáo viên."
 }
