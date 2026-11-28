@@ -14,4 +14,61 @@
   <span class="contact-icon">💬</span>
   <span>Liên hệ</span>
 </a>
-</nav></div><script src="data.js"></script><script src="media.js"></script><script src="simulations.js"></script><script src="games.js"></script><script src="game-catalog.js"></script><script src="practice-data.js"></script><script src="question-config.js"></script><script src="question-sync.js"></script><script src="analytics-config.js"></script><script src="analytics.js"></script><script src="teacher-auth.js"></script><script src="app.js"></script><script src="onboarding.js"></script></body></html>
+</nav></div><script src="data.js"></script><script src="media.js"></script><script src="simulations.js"></script><script src="games.js"></script><script src="game-catalog.js"></script><script src="practice-data.js"></script><script src="question-config.js"></script><script src="question-sync.js"></script><script src="analytics-config.js"></script><script src="analytics.js"></script><script src="teacher-auth.js"></script><script src="app.js"></script><script src="onboarding.js"></script>
+
+<script>
+document.getElementById('upgradeAppBtn')
+?.addEventListener('click', async function () {
+  const btn = this;
+
+  if (!navigator.onLine) {
+    alert('Cần kết nối Internet để nâng cấp.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '⏳ Đang cập nhật...';
+
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg =
+        await navigator.serviceWorker.getRegistration();
+
+      if (reg) await reg.update();
+    }
+
+    // Xóa bản HTML, JS, CSS cũ trong cache Sổ tay.
+    if ('caches' in window) {
+      const names = await caches.keys();
+
+      for (const name of names) {
+        if (!name.startsWith('sotay-khtn9-')) continue;
+
+        const cache = await caches.open(name);
+        const requests = await cache.keys();
+
+        for (const req of requests) {
+          const path = new URL(req.url).pathname;
+
+          if (/\.(js|css|html)$/.test(path) ||
+              path.endsWith('/so-tay-khtn9/')) {
+            await cache.delete(req);
+          }
+        }
+      }
+    }
+
+    // Tải lại trang bằng địa chỉ mới.
+    const url = new URL(location.href);
+    url.searchParams.set('update', Date.now());
+
+    location.replace(url.href);
+
+  } catch (error) {
+    btn.disabled = false;
+    btn.innerHTML = '🔄 <span>Nâng cấp</span>';
+    alert('Chưa thể cập nhật. Hãy thử lại.');
+  }
+});
+</script>
+</body></html>
