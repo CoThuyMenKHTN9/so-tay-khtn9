@@ -212,4 +212,46 @@ body{background:radial-gradient(ellipse at 15% 0%,#cff8ff,transparent 45%),linea
     background-position: 78% center !important;
   }
 }
+
+/* Thanh điều hướng gồm 5 mục */
+.bottom-nav {
+  justify-content: space-between;
+}
+
+.bottom-nav button,
+.bottom-nav .nav-contact {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+}
+
+.bottom-nav .nav-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #0878aa;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 2px;
+}
+
+.bottom-nav .contact-icon {
+  font-size: 25px;
+  line-height: 1.2;
+}
+
+@media (max-width: 390px) {
+  .bottom-nav button,
+  .bottom-nav .nav-contact {
+    padding-left: 1px;
+    padding-right: 1px;
+  }
+  .bottom-nav button span,
+  .bottom-nav .nav-contact > span:last-child {
+    font-size: 10px;
+  }
+}
   
