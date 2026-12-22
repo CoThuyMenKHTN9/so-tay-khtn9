@@ -91,7 +91,38 @@ function initPractice(id){
 
 function teacher(){const games=window.GAME_CATALOG.get();return `${head('<img class="inline-heading-illustration" src="assets/teacher-reading-3d.webp" alt=""> Công cụ dành cho giáo viên','Tổ chức hoạt động dạy học với các tiện ích lớp học, ngân hàng câu hỏi AI và kho trò chơi tương tác 4 đội. Hỗ trợ giáo viên tạo hứng thú và tăng cường sự tham gia của học sinh.')}<div class="teacher-actions"><button type="button" class="action secondary" data-teacher-action="change">🔑 Đổi mật khẩu</button><button type="button" class="action ghost" data-teacher-action="lock">🔒 Khóa khu vực giáo viên</button></div>
 <div class="section-head"><h2>Tiện ích lớp học</h2></div><div class="tiles"><div class="card"><h3>${icon3('wheel','heading-icon')} Vòng quay may mắn</h3><p>Chọn lớp, gọi ngẫu nhiên học sinh hoặc đội chơi.</p><div class="buttons">${a(teacherLinks.wheel,'Mở vòng quay')}</div></div><div class="card"><h3>${icon3('clock','heading-icon')} Đồng hồ lớp học</h3><p>Chọn thời gian, trình chiếu và bật âm báo.</p><div class="buttons">
-${a(teacherLinks.timer,'Mở đồng hồ')}</div></div><div class="card"><h3>🧠 Ngân hàng câu hỏi AI</h3><p>Tạo câu hỏi cho 17 bài Vật lí 9, kiểm tra đáp án và xuất Excel để sử dụng trong trò chơi 4 đội.</p><div class="buttons">${a('https://script.google.com/macros/s/AKfycbxgtwMN09e9JMtTSZ1Ysd5L5ntjg96WWo_XgQYP5zYNuwYuNCznTYJu3mg5nukxHHiT/exec','Mở Ngân hàng câu hỏi AI')}</div></div></div>
+${a(teacherLinks.timer,'Mở đồng hồ')}</div></div><div class="card"><h3>🧠 Ngân hàng câu hỏi AI</h3><p>Tạo câu hỏi cho 17 bài Vật lí 9, kiểm tra đáp án và xuất Excel để sử dụng trong trò chơi 4 đội.</p><div class="buttons">${a('https://script.google.com/macros/s/AKfycbxgtwMN09e9JMtTSZ1Ysd5L5ntjg96WWo_XgQYP5zYNuwYuNCznTYJu3mg5nukxHHiT/exec',
+'Mở Ngân hàng câu hỏi AI')}</div></div>
+
+<div class="card" style="background:linear-gradient(135deg,#ffffff,#f0e7ff);border:1px solid #cbb6f6;box-shadow:0 8px 24px rgba(91,55,170,.16);">
+  
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+    <img src="assets/gift-studio-3d.webp"
+         alt="Gift Studio Pro"
+         style="width:118px;height:100px;object-fit:cover;object-position:right center;border-radius:16px;box-shadow:0 5px 12px #cbb6f6;">
+    
+    <div style="flex:1;min-width:140px;">
+      <h3 style="color:#6134b9;margin:0;">
+        Gift Studio Pro
+      </h3>
+      <p style="margin:6px 0;color:#63517e;">
+        Thiết kế thẻ cào QR, bao lì xì, giấy khen, nhãn vở và quà tặng sáng tạo cho học sinh.
+      </p>
+    </div>
+  </div>
+
+  <div class="buttons" style="margin-top:15px;">
+    <a href="https://gift-studio-co-men.kondratevsergej493.chatgpt.site/teacher"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="display:inline-block;background:linear-gradient(135deg,#8562ed,#5b35c8);color:white;padding:13px 18px;border-radius:12px;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #4925a5;">
+       🎁 Mở Gift Studio Pro ↗
+    </a>
+  </div>
+
+</div>
+</div>
+
 
 <div class="section-head manage-heading"><h2>Kho trò chơi 4 đội <span class="count-note">${games.length} trò</span></h2><a href="#game-manager" class="action secondary">⚙ Quản lý kho trò chơi</a></div>
 <div class="card game-list">${games.length?games.map(g=>`<div class="game-row">${gameThumbnail(g)}<div><b>${escapeHTML(g.name)}</b><small>${escapeHTML(g.description||'Trò chơi tương tác, có thể tái sử dụng cho nhiều bài và lớp')}</small></div><a class="action" href="${escapeHTML(g.url)}" target="_blank" rel="noopener noreferrer">Chơi ngay ↗</a></div>`).join(''):'<p>Chưa có trò chơi. Chọn “Quản lý kho trò chơi” để thêm.</p>'}</div><div class="notice"><b>Thi đấu tại lớp:</b> không yêu cầu đăng nhập hoặc lưu điểm đội lên Sheets. Để các trường cùng thấy thay đổi, cô phải xuất danh mục và tải bản mới lên GitHub.</div>
