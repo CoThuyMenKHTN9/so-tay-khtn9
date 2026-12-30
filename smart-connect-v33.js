@@ -1,4 +1,4 @@
-/* SMART CONNECT V3.4.1 - Cô Thùy Mến: chọn chế độ trong một cửa sổ
+/* SMART CONNECT V3.4.2 - Cô Thùy Mến: chọn chế độ trong một cửa sổ
  * Bổ sung độc lập: không sửa data.js, app.js, các trò chơi hoặc đường link nguồn.
  * Chỉ chạy ở trang bài học đúng #lesson/1...17 và đúng URL links.game của bài.
  */
@@ -39,17 +39,16 @@
  function render(){
   const root=document.getElementById('view');if(!root)return;
   const route=location.hash||'#home';
-  let reg=root.querySelector('#sc33RegisterHome');
-  if(route==='#home'){
-   const tiles=root.querySelector('.tiles');
-   if(tiles&&!reg){
-    reg=document.createElement('a');reg.id='sc33RegisterHome';reg.className='action secondary';
-    reg.href=REG_URL;reg.target='_blank';reg.rel='noopener noreferrer';reg.textContent='Đăng ký dành cho giáo viên ↗';
-    reg.style.cssText='margin:12px 0;display:inline-flex;max-width:100%;white-space:normal';
-    tiles.after(reg);
-    const install=document.createElement('a');install.id='sc34Install';install.className='action secondary';install.href='smart-install.html';install.target='_blank';install.rel='noopener noreferrer';install.textContent='Cài đặt dành cho giáo viên ↗';install.style.cssText='margin:12px 8px;display:inline-flex;white-space:normal';reg.after(install);
-   }
-  }else {if(reg)reg.remove();const install=root.querySelector('#sc34Install');if(install)install.remove();}
+  // Teacher onboarding belongs to the teacher tools page only.
+  for(const id of ['#sc33RegisterHome','#sc34Install']){
+   const old=root.querySelector(id);if(old)old.remove();
+  }
+  const actions=route==='#teacher'?root.querySelector('.teacher-actions'):null;
+  if(actions&&!root.querySelector('#sc34TeacherInstall')){
+   const install=document.createElement('button');install.id='sc34TeacherInstall';install.type='button';install.className='action secondary';
+   install.textContent='⚙ Cài đặt và đăng ký giáo viên';install.setAttribute('aria-haspopup','dialog');
+   install.addEventListener('click',()=>openInstall(install));actions.append(install);
+  }
   const u=currentGame(),code=selection();
   const matches=u?[...root.querySelectorAll('a[href]')].filter(a=>matchLink(a,u)):[];
   // Only decorate matching anchors, preserve all other pages and links.
@@ -66,6 +65,25 @@
    const old=root.querySelector(selector);if(old)old.remove();
   }
   for(const a of matches)if(a.getAttribute('aria-haspopup')!=='dialog')a.setAttribute('aria-haspopup','dialog');
+ }
+ let installDialog,installFocus;
+ function openInstall(focus){
+  if(!installDialog){
+   installDialog=document.createElement('dialog');installDialog.id='sc34InstallDialog';installDialog.setAttribute('aria-labelledby','sc34InstallTitle');
+   installDialog.style.cssText='border:1px solid #a5c6ce;border-radius:18px;padding:22px;max-width:min(440px,calc(100% - 36px));width:100%;max-height:85vh;overflow:auto;background:#f7fbfd;color:#163b51;box-shadow:0 18px 48px #14374644;box-sizing:border-box';
+   installDialog.innerHTML=`<h2 id="sc34InstallTitle" style="margin:0 0 12px;font-size:1.35rem">SMART INSTALL V3.4</h2>
+   <div style="display:grid;gap:12px">
+   <a class="action" id="sc34InstallNew" target="_blank" rel="noopener noreferrer" style="display:block;text-align:left;padding:14px;white-space:normal;background:#176b52;color:white"><strong style="display:block;font-size:17px">Giáo viên mới</strong><small style="display:block;font-weight:normal;line-height:1.45;margin-top:5px">Cài đặt 17 trò chơi, tạo bảng điểm riêng và đăng ký cấp mã GV.</small></a>
+   <a class="action secondary" id="sc34InstallExisting" target="_blank" rel="noopener noreferrer" style="display:block;text-align:left;padding:14px;white-space:normal"><strong style="display:block;font-size:17px">Giáo viên đã cài đặt</strong><small style="display:block;font-weight:normal;line-height:1.45;margin-top:5px">Đăng ký cấp mã GV cho bộ kết nối hiện có, không cần cài lại.</small></a>
+   <button class="action secondary" id="sc34InstallCancel" type="button">Hủy</button></div>`;
+   document.body.append(installDialog);
+   installDialog.querySelector('#sc34InstallNew').href='smart-install.html';
+   installDialog.querySelector('#sc34InstallExisting').href=REG_URL;
+   for(const id of ['#sc34InstallNew','#sc34InstallExisting'])installDialog.querySelector(id).addEventListener('click',()=>installDialog.close());
+   installDialog.querySelector('#sc34InstallCancel').addEventListener('click',()=>installDialog.close());
+   installDialog.addEventListener('close',()=>{if(installFocus?.isConnected)installFocus.focus();});
+  }
+  if(!installDialog.open){installFocus=focus;installDialog.showModal();}
  }
  function schedule(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;render();});}
  function freeHref(n){
@@ -137,7 +155,7 @@
   // Always ask for play mode, even with a remembered teacher. Preserve all other links.
   e.preventDefault();e.stopImmediatePropagation();open(u,a);
  },true);
- window.addEventListener('hashchange',()=>{if(dialog&&dialog.open)dialog.close();schedule();});
+ window.addEventListener('hashchange',()=>{if(dialog&&dialog.open)dialog.close();if(installDialog&&installDialog.open)installDialog.close();schedule();});
  window.addEventListener('storage',e=>{if(e.key===KEY&&!read('sessionStorage')){memory='';schedule();}});
  const root=document.getElementById('view');if(root)new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
  render();
