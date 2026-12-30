@@ -1,7 +1,7 @@
 /* Sổ tay KHTN9 v2.8: bộ nhớ đệm bền vững, không tải trước trò chơi nặng. */
-const CACHE='sotay-khtn9-v2-8-6';
+const CACHE='sotay-khtn9-v2-8-7';
 const PREFIX='sotay-khtn9-';
-const CORE=['./','./index.html','./style.css','./app.js','./teacher-auth.js','./onboarding.js','./data.js','./media.js','./simulations.js','./games.js','./game-catalog.js','./practice-data.js','./question-config.js','./question-sync.js','./analytics-config.js','./analytics.js','./manifest.webmanifest','./assets/logo-co-thuy-men.webp','./assets/hero-kham-pha-vat-ly.webp','./assets/student-3d.webp','./assets/teacher-3d.webp','./assets/book-3d.webp','./assets/game-tools-3d.webp','./assets/assistant-3d.webp'];
+const CORE=['./','./index.html','./style.css','./app.js','./smart-connect-v33.js','./teacher-auth.js','./onboarding.js','./data.js','./media.js','./simulations.js','./games.js','./game-catalog.js','./practice-data.js','./question-config.js','./question-sync.js','./analytics-config.js','./analytics.js','./manifest.webmanifest','./assets/logo-co-thuy-men.webp','./assets/hero-kham-pha-vat-ly.webp','./assets/student-3d.webp','./assets/teacher-3d.webp','./assets/book-3d.webp','./assets/game-tools-3d.webp','./assets/assistant-3d.webp'];
 const LESSONS=Array.from({length:17},(_,i)=>'./assets/lesson'+String(i+1).padStart(2,'0')+'.webp');
 const putOne=async (cache,path)=>{try{const r=await fetch(path,{cache:'reload'});if(r.ok)await cache.put(path,r.clone())}catch(e){/* Tệp riêng hỏng không làm gián đoạn toàn bộ */}};
 self.addEventListener('install',e=>e.waitUntil((async()=>{

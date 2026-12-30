@@ -1,6 +1,5 @@
-
 {
-  "version": "2.8.6",
-  "releaseDate": "2026-11-28",
-  "notes": "Chuẩn hóa giao diện Góc học tập của em, loại bỏ nội dung trùng lặp và cập nhật phần giới thiệu công cụ giáo viên."
+  "version": "2.8.7",
+  "releaseDate": "2026-12-30",
+  "notes": "Tích hợp SMART CONNECT V3.3: chọn giáo viên một lần khi mở 17 trò chơi, giữ nguyên liên kết và học liệu hiện có."
 }
