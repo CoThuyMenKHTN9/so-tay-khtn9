@@ -47,8 +47,9 @@
     reg.href=REG_URL;reg.target='_blank';reg.rel='noopener noreferrer';reg.textContent='Đăng ký dành cho giáo viên ↗';
     reg.style.cssText='margin:12px 0;display:inline-flex;max-width:100%;white-space:normal';
     tiles.after(reg);
+    const install=document.createElement('a');install.id='sc34Install';install.className='action secondary';install.href='smart-install.html';install.target='_blank';install.rel='noopener noreferrer';install.textContent='Cài đặt dành cho giáo viên ↗';install.style.cssText='margin:12px 8px;display:inline-flex;white-space:normal';reg.after(install);
    }
-  }else if(reg)reg.remove();
+  }else {if(reg)reg.remove();const install=root.querySelector('#sc34Install');if(install)install.remove();}
   const u=currentGame(),code=selection();
   const matches=u?[...root.querySelectorAll('a[href]')].filter(a=>matchLink(a,u)):[];
   // Only decorate matching anchors, preserve all other pages and links.
@@ -61,7 +62,12 @@
    a.dataset.sc33Routed=href;if(a.getAttribute('href')!==href)a.setAttribute('href',href);
   }
   let b=root.querySelector('#sc33TeacherChoice');
-  if(!matches.length){if(b)b.remove();return;}
+  let free=root.querySelector('#sc34Free');
+  if(!matches.length){if(b)b.remove();if(free)free.remove();return;}
+  const lesson=location.hash.match(/^#lesson\/(\d{1,2})$/);
+  if(!free){free=document.createElement('a');free.id='sc34Free';free.className='action secondary';free.target='_blank';free.rel='noopener noreferrer';free.textContent='Chơi tự do – không lưu kết quả ↗';free.style.cssText='display:block;width:100%;font-size:13px;padding:8px 12px;margin:5px 0 10px;white-space:normal;box-sizing:border-box';matches[0].after(free);}
+  const freeHref='free-play/bai'+String(+lesson[1]).padStart(2,'0')+'.html';
+  if(free.getAttribute('href')!==freeHref)free.href=freeHref;
   if(!b){b=document.createElement('button');b.id='sc33TeacherChoice';b.type='button';b.className='action secondary';b.style.cssText='display:block;width:100%;font-size:13px;padding:8px 12px;margin:5px 0 10px;white-space:normal';b.addEventListener('click',()=>open(null,b));matches[0].after(b);}
   const t=code?label(code)+' · Đổi GV':'Chọn giáo viên (một lần)';if(b.textContent!==t)b.textContent=t;
  }

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Trò chơi KHTN 9</title>
+  <style>
+    :root{--ink:#15372f;--green:#167452;--mint:#e5f5e9;--orange:#f07828;--cream:#fff8ec;--line:#dce5db;--red:#a82f24}
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f7f9f3;color:var(--ink);font-size:18px;line-height:1.55}
+    button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}button,input,select{min-height:48px;border-radius:12px}
+    button{border:1px solid var(--line);padding:10px 18px;background:white;color:var(--ink);font-weight:700}button:hover:not(:disabled){border-color:var(--green)}
+    button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f6aa47;outline-offset:3px}
+    input,select{width:100%;border:1px solid #a8bcae;background:white;color:var(--ink);padding:10px 12px}label{display:block;font-size:16px;font-weight:700;margin-bottom:6px}
+    [hidden]{display:none!important}.wrap{max-width:1160px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{font-size:14px;letter-spacing:1px;font-weight:800;color:var(--green)}.pill{display:inline-block;padding:5px 12px;border-radius:100px;background:var(--mint);font-size:14px;font-weight:700}
+    h1{font-size:clamp(28px,4.2vw,48px);line-height:1.15;letter-spacing:-1px;margin:16px 0 12px}h2{font-size:25px;line-height:1.3;margin:0 0 16px}h3{font-size:20px;line-height:1.4;margin:0 0 10px}
+    p{margin:8px 0 16px}.lesson{max-width:900px;font-size:18px}.muted{color:#586e61;font-size:15px}.card{background:white;border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 12px 36px #15372f08}
+    .setupGrid,.playGrid{display:grid;grid-template-columns:.9fr 1.3fr;gap:24px;margin-top:24px}.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.full{grid-column:1/-1}
+    .primary{background:var(--green);color:white;border-color:var(--green)}.orange{background:var(--orange);color:#fff;border-color:var(--orange)}.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px}
+    .error{color:var(--red);background:#fff0ec;border:1px solid #f0c4b8;border-radius:14px;padding:12px 16px;margin:16px 0}.notice{background:var(--cream);border-left:4px solid var(--orange);padding:12px 16px;border-radius:8px;font-size:16px;margin:16px 0}
+    .mission{background:var(--cream);border-color:#eddfc7}.steps{padding-left:24px;font-size:17px}.steps li{margin:12px 0}.bigNumber{font-size:42px;line-height:1.1;font-weight:800;color:var(--green)}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 18px}.progressTrack{height:10px;background:#e4ece0;border-radius:9px;overflow:hidden}.progressFill{height:100%;background:var(--orange);width:0;transition:width .2s}
+    .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:20px 0}.tile{padding:7px;min-height:44px}.tile.selected{background:var(--mint);border:2px solid var(--green)}.tile.current{box-shadow:0 0 0 3px #f2a342}.tile.correct{background:#cbeedc}.tile.wrong{background:#ffe1d7;border-color:#c45a3b}
+    .qTag{color:var(--green);font-size:14px;font-weight:800;letter-spacing:1px;margin-bottom:10px}.question{font-size:24px;line-height:1.45;margin:0 0 22px;min-height:68px}
+    .option{width:100%;display:flex;gap:14px;text-align:left;align-items:flex-start;padding:15px;margin-top:12px;font-weight:400;background:#fbfcf8;line-height:1.5}
+    .letter{display:inline-flex;flex-shrink:0;justify-content:center;align-items:center;width:34px;height:34px;background:#e8eee1;border-radius:9px;font-size:17px;font-weight:800}.option.chosen{border:2px solid var(--green);background:var(--mint);padding:14px}.option.chosen .letter{background:var(--green);color:white}
+    .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}.metric{background:#f4f8ef;border-radius:16px;padding:16px;text-align:center}.metric strong{font-size:30px;display:block}.scoreTitle{font-size:32px;color:var(--green)}
+    details{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}summary{cursor:pointer;font-weight:700}.reviewOptions{font-size:17px;margin:14px 0}.reviewOptions p{margin:6px 0}.reviewAnswer{color:var(--green);font-weight:700}.wrongText{color:var(--red)}
+    .filters{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.tableWrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:16px;white-space:nowrap}th,td{text-align:left;border-bottom:1px solid var(--line);padding:12px}th{background:var(--mint)}
+    #result,#ranking{margin-top:24px}footer{padding:28px 0 8px;text-align:center;color:#647a69;font-size:14px}.busy{font-size:16px;font-weight:700;color:var(--green)}
+    @media(max-width:760px){.wrap{padding:16px}.setupGrid,.playGrid{grid-template-columns:1fr;gap:16px}.card{padding:20px;border-radius:20px}.formGrid{grid-template-columns:1fr}.full{grid-column:auto}.mission{order:0}.question{font-size:21px;min-height:0}.option{font-size:18px}.filters{grid-template-columns:1fr 1fr}.summary{gap:8px}.metric{padding:12px 5px}.metric strong{font-size:26px}.tiles{grid-template-columns:repeat(10,1fr);gap:4px}.tile{font-size:13px;padding:0;min-height:36px;border-radius:6px}.toolbar{font-size:15px}.actions>button{flex:1}.top{align-items:flex-start}.top button{font-size:14px;padding:8px 12px}.lesson{font-size:16px}}
+    .badge{margin:16px 0;padding:16px;background:#fff0c0;border:2px solid #ef8a23;border-radius:16px;color:#79551b;font-weight:800;text-align:center}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+    body{background:radial-gradient(ellipse at top left,#fff0cf,transparent 55%),radial-gradient(ellipse at top right,#d7f4dc,transparent 60%),#f8fcf4}
+    .galleryPanel{padding:18px;border:2px solid #b5d9ae;border-radius:22px;background:linear-gradient(140deg,#edffdc,#fff0cc);box-shadow:0 8px 0 #b8d5a3,0 18px 25px #224f2214}
+    .exhibitGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0;padding:10px;background:#c2d99f;border-radius:16px;box-shadow:inset 0 3px 9px #3b641e22}
+    .exhibit{position:relative;padding:8px;background:linear-gradient(145deg,#fff7cc,#ffd888);border:2px solid #eeb957;text-align:center;min-height:92px;box-shadow:0 5px 0 #be873a,0 8px 10px #79662f22;transition:transform .18s}
+    .exhibit:hover:not(:disabled){transform:translateY(-2px)}.exhibit small{display:block;font-size:12px;margin-top:3px}.exhibit.prepared{background:linear-gradient(145deg,#eaffd6,#9bdd97);border-color:#3b9250;box-shadow:0 5px 0 #3c7e3b,0 8px 10px #3b622522}.exhibit.active{outline:3px solid #f07828;outline-offset:2px}
+    .exhibitArt{display:flex;align-items:center;justify-content:center;height:34px;font-size:28px;font-weight:800;margin-bottom:3px}.exhibit.install{animation:install .3s ease-out}
+    .exhibit.revealed{aspect-ratio:2/1;min-height:0;background-color:#efffe8;background-size:200% 500%;border:2px solid #167452;box-shadow:0 4px 0 #367947;display:flex;justify-content:space-between;align-items:flex-end;padding:5px}
+    .exhibit.revealed small,.exhibit.revealed .cellNumber{background:#fffffff0;border-radius:8px;padding:2px 5px;font-size:12px}.exhibit.revealed.wrongCell{border-color:#d76529;box-shadow:0 4px 0 #bd581b}
+    @keyframes install{50%{transform:translateY(-5px) scale(1.03)}}
+    .lensDiagram{width:100%;max-width:780px;display:block;margin:auto;background:#fff;border:1px solid var(--line);border-radius:16px}
+    #lensSolution{margin:22px 0;padding:18px;background:#eff9df;border-radius:16px}#lensSolution p{font-size:17px}
+    #tiles{display:none}
+    .opening{animation:opening 1.2s ease-in-out 2}@keyframes opening{50%{box-shadow:0 0 0 7px #f0782833}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  
+    .playGrid{grid-template-columns:1.15fr 1fr}.galleryPanel{background:linear-gradient(140deg,#f6ffe5,#ffe5a8)}
+    #mineCanvas{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 8px 18px #713d2928;margin:12px 0}
+    .goldChoices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}
+    .goldChoice{padding:6px;color:#7b4804;background:linear-gradient(140deg,#fff6b7,#ffbe32);box-shadow:0 4px 0 #b77313}
+    .goldChoice.active{outline:3px solid #f07828;outline-offset:2px}.goldWon{background:#c9f2ce;color:#11683a;box-shadow:0 4px 0 #258752}.goldLost{background:#eadfd8;color:#7d5542;box-shadow:0 4px 0 #977565}
+    @media(max-width:760px){.playGrid{grid-template-columns:1fr}}
+  </style>
+<style>#v3Gate,#showRank,#ranking,#rankButton,#rankContent,#rankClass,#rankRound,#rankMode,#rankSchool,#autoRank,#entry .formGrid,#form .field,#entry #roundLabel,#entry #cohort,#resultMode{display:none!important}#entry input,#entry select{display:none!important}#entry #start{display:block!important}#scTeacherBadge{font-weight:600}#entry label{display:none!important}</style><script>const SC_FREE_STORAGE=(()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};})();</script><script src="bai08-local.js"></script></head>
+<body>
+<style>
+#v3Gate{position:fixed;inset:0;z-index:10000;background:rgba(236,246,226,.99);padding:16px;overflow:auto;display:flex;align-items:flex-start;justify-content:center}
+#v3Gate[hidden]{display:none!important}#v3Gate .v3box{width:min(100%,580px);margin:auto;padding:24px;background:white;border:1px solid #cae1cb;border-radius:18px;box-shadow:0 12px 45px #224c2730;color:#183a24}#v3Gate label{display:block;font-weight:700;margin-top:12px}#v3Gate input{width:100%;margin:4px 0 10px}#v3Gate button,#v3Gate a.v3go{margin:6px 0;padding:12px 16px;width:100%;display:block;text-align:center;border-radius:10px;font-weight:700}#v3Gate .v3go{background:#187347;color:white;text-decoration:none}#v3Gate .v3go[hidden]{display:none!important}#v3Gate .v3small{font-size:14px;color:#49624d}#v3Gate details{border-top:1px solid #d9e4da;margin-top:15px;padding-top:12px}#v3Gate summary{cursor:pointer;font-weight:700}#v3AdminBody{display:grid;gap:10px}#v3AdminBody article{padding:12px;border:1px solid #ccd9cc;border-radius:10px;overflow-wrap:anywhere}#v3AdminBody article button{margin:6px 5px 0 0}
+</style>
+<div id="v3Gate" hidden role="dialog" aria-modal="true" aria-labelledby="v3Title">
+  <div class="v3box">
+    <p class="v3small">SỔ TAY KHTN 9 · SMART CONNECT V3.3</p>
+    <h2 id="v3Title">Chọn giáo viên phụ trách</h2>
+    <p>Chọn đúng giáo viên trước khi nhập họ tên học sinh.</p>
+    <button id="v3Own" type="button" class="primary">Cô Thùy Mến</button>
+    <hr>
+    <form id="v3CodeForm"><label for="v3Code">Mã giáo viên khác (6 ký tự)</label><input id="v3Code" placeholder="Ví dụ K7M2PQ" maxlength="19" autocomplete="off"><label style="font-weight:400"><input type="checkbox" id="v3Remember" style="width:auto"> Ghi nhớ mã trên trình duyệt này (không dùng trên máy chung)</label><button id="v3Find" type="submit">Kiểm tra mã</button></form>
+    <p id="v3Status" role="status" aria-live="polite"></p><button id="v3Go" type="button" class="v3go" hidden>Vào trò chơi</button>
+    <p class="v3small">Mã chỉ dùng để tìm đúng trò chơi; không phải mật khẩu quản trị. Chưa chọn đúng giáo viên thì chưa bắt đầu làm bài.</p>
+    <p class="v3small">Giáo viên đăng ký tham gia tại cổng Bài 01.</p>
+  </div>
+</div>
+
+<main class="wrap"><div id="scTeacherBadge" hidden class="card" style="padding:10px;margin:8px 0" role="status"></div>
+  <header>
+    <div class="top"><div><div class="brand">SỔ TAY ĐIỆN TỬ · KHTN 9</div><span class="pill">Kết nối tri thức với cuộc sống</span></div><button id="sound" type="button" aria-pressed="false">♪ Âm thanh: Tắt</button></div>
+    <h1 id="mainTitle">Đào vàng tri thức</h1>
+    <p class="lesson" id="lesson">Đang tải tên bài…</p>
+  </header>
+  <div id="globalError" class="error" role="alert" hidden></div>
+  <div id="storageNotice" class="notice" hidden>Trình duyệt đang chặn lưu tạm. Hãy giữ trang này mở đến khi kết quả được lưu.</div>
+  <p id="loading" class="busy" role="status">Đang kết nối…</p>
+  <button id="reloadData" hidden type="button">Thử tải lại</button>
+  <section id="teacherLoginPanel" class="card" style="max-width:600px;margin:24px auto" hidden>
+    <span class="pill">DÀNH CHO GIÁO VIÊN</span><h2 style="margin-top:16px">Xem xếp hạng cả lớp</h2>
+    <p>Đăng nhập để chọn trường/phân hiệu, lớp, bài và đợt. Bạn không cần làm bài.</p>
+    <form id="teacherLoginForm"><label for="teacherPassword">Mật khẩu giáo viên</label><input id="teacherPassword" type="password" maxlength="200" autocomplete="current-password">
+      <div id="teacherLoginError" class="error" role="alert" hidden></div>
+      <button id="teacherLoginButton" class="primary" type="submit" style="width:100%;margin-top:16px">Đăng nhập</button>
+    </form>
+  </section>
+  <section id="teacherTools" class="card" hidden>
+    <span class="pill">TRANG GIÁO VIÊN</span><h2 style="margin-top:12px">Theo dõi lớp học</h2>
+    <p>Chọn bộ lọc bên dưới, rồi chiếu bảng xếp hạng cho học sinh. Trang này không tạo lượt chơi hoặc điểm của giáo viên.</p>
+    <div class="actions"><button id="autoRank" type="button" aria-pressed="false">Tự cập nhật 20 giây: Tắt</button><button id="teacherLogoutButton" type="button">Đăng xuất</button></div>
+    <p id="teacherSessionNote" class="muted"></p>
+  </section>
+  <section id="setup" class="setupGrid" hidden>
+    <aside class="card mission">
+      <span class="pill">NHIỆM VỤ CỦA BẠN</span><h2 id="missionTitle" style="margin-top:16px">10 cục vàng – 10 thử thách.</h2>
+      <p id="missionIntro">Khám phá thấu kính, đường truyền tia sáng và ảnh của vật.</p>
+      <ol class="steps" id="missionSteps"><li>Chọn Bắt đầu để luyện tập tự do.</li><li>Chọn cục vàng, trả lời câu hỏi và chốt đáp án.</li><li>Nộp bài để nhận điểm và xem giải thích.</li></ol>
+      <div class="notice" id="missionGoal"><strong>Đúng ít nhất 7/10 câu:</strong> nhận huy hiệu Nhà khám phá thấu kính.<br>Thời lượng dự kiến: 5–7 phút.</div>
+      <p class="muted">Luyện tập tự do, không cần nhập thông tin và không lưu điểm.</p>
+    </aside>
+    <form id="entry" class="card">
+      <h2>Nhận nhiệm vụ</h2><div class="formGrid">
+        <div class="full"><label for="gameSelect">Bài học</label><select id="gameSelect"></select></div>
+        <div class="full"><label for="studentId">Họ và tên học sinh *</label><input id="studentId" maxlength="100" autocomplete="name" placeholder="Ví dụ: Nguyễn Thị Mai Trang"></div>
+        <div class="full"><label for="schoolSelect">Trường / phân hiệu *</label><select id="schoolSelect"><option value="">Chọn trường / phân hiệu</option></select></div>
+        <div class="full" id="schoolCustomWrap" hidden><label for="schoolCustom">Tên trường thực tế *</label><input id="schoolCustom" maxlength="160" placeholder="Nhập tên trường của bạn"></div>
+        <div><label for="classSelect">Lớp *</label><select id="classSelect" disabled><option value="">Chọn trường trước</option></select></div>
+        <div id="classCustomWrap" hidden><label for="classCustom">Tên lớp thực tế *</label><input id="classCustom" maxlength="40" placeholder="Ví dụ: 9A4"></div>
+        <div><label for="studentCode">Mã học sinh (nếu giáo viên cấp)</label><input id="studentCode" maxlength="40" placeholder="Có thể để trống"></div>
+        <div class="full"><label for="mode">Chế độ chơi</label><select id="mode"><option value="tu_dong">Củng cố: tự tách lượt đầu và luyện tập</option><option value="luyen_tap">Luyện tập</option><option value="thi_dua">Thi đua</option></select></div>
+      </div>
+      <p class="muted">Chơi tự do: kết quả chỉ hiển thị trong phiên chơi, không ghi vào Google Sheets hoặc xếp hạng.</p>
+      <p id="roundLabel" class="muted"></p>
+      <div id="entryError" class="error" role="alert" hidden></div>
+      <button id="start" type="submit" class="primary" style="width:100%;margin-top:10px">Bắt đầu nhiệm vụ →</button>
+    </form>
+  </section>
+  <section id="play" class="playGrid" hidden>
+    <aside class="card">
+      <div class="galleryPanel">
+        <div class="brand">MỎ VÀNG THẤU KÍNH</div><h3>10 cục vàng – 10 thử thách</h3>
+        <p id="webglStatus" class="busy" role="status">Đang dựng mỏ vàng 3D…</p><canvas id="mineCanvas" width="640" height="480" role="img" aria-label="Mỏ vàng có móc kéo chuyển động và mười cục vàng"></canvas>
+        <button id="grabGold" class="orange" type="button" style="width:100%">⛏ Thả móc kéo vàng</button>
+        <p class="muted">Canh hướng móc rồi bấm thả, hoặc chọn cục vàng bên dưới để mở câu hỏi.</p>
+        <div id="exhibits" class="goldChoices" aria-label="Chọn cục vàng"></div>
+        <p id="galleryStatus" class="busy" aria-live="polite"></p>
+        <p class="muted">Đúng: vàng vào xe. Sai: vàng rơi xuống. Mỗi câu chỉ chốt một lần.</p>
+      </div>
+      <div class="toolbar" style="margin-top:20px"><strong id="progressText">0/10 ô đã chọn</strong><span id="timer">00:00</span></div>
+      <div class="progressTrack" role="progressbar" id="progress" aria-label="Số câu đã trả lời" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div class="progressFill" id="progressFill"></div></div>
+      <nav class="tiles" id="tiles" aria-label="Chọn câu hỏi"></nav>
+      <p class="muted" id="playerLabel"></p><p class="muted" id="playHelp">Ô sáng là câu đã chọn đáp án. Kết quả được công bố sau khi nộp đủ bài.</p>
+    </aside>
+    <div class="card">
+      <div class="qTag" id="qTag"></div><h2 class="question" id="question" tabindex="-1"></h2><div id="options" role="group" aria-label="Các phương án trả lời"></div><button id="checkGold" class="primary" type="button" style="width:100%;margin-top:16px">Chốt đáp án – Kéo vàng</button><div id="goldFeedback" class="notice" role="status" hidden></div>
+      <div class="actions"><button id="prev" type="button">← Câu trước</button><button id="next" type="button">Câu tiếp →</button></div>
+      <div class="actions"><button id="submit" type="button" class="orange" style="width:100%">Hoàn tất đào vàng – Nộp kết quả</button></div>
+      <p id="saveStatus" class="busy" role="status" aria-live="polite"></p>
+      <div id="saveError" class="error" role="alert" hidden></div><button id="retry" class="primary" type="button" hidden>Gửi lại kết quả</button>
+    </div>
+  </section>
+  <section id="result" class="card" hidden>
+    <span class="pill">NHIỆM VỤ ĐÃ CHẤM</span><h2 class="scoreTitle" id="resultTitle" style="margin-top:14px"></h2>
+    <div class="summary"><div class="metric"><strong id="score"></strong>Điểm / 10</div><div class="metric"><strong id="correct"></strong>Câu đúng</div><div class="metric"><strong id="duration"></strong>Thời lượng</div></div>
+    <div id="boardBadge" class="badge" hidden>🏅 Thợ đào vàng tri thức</div>
+    <div id="lensSolution" hidden>
+      <h3>Khám phá kiến thức sau hành trình đào vàng</h3>
+      <svg class="lensDiagram" viewBox="0 0 760 300" role="img" aria-labelledby="lensTitle lensDesc">
+        <title id="lensTitle">Chùm tia song song qua thấu kính hội tụ</title>
+        <desc id="lensDesc">Ba tia tới song song với trục chính. Sau thấu kính hội tụ, các tia ló gặp nhau tại tiêu điểm F. Tia trên trục chính truyền thẳng qua quang tâm O.</desc>
+        <defs><linearGradient id="lensGlass"><stop stop-color="#e9fbff"/><stop offset=".5" stop-color="#80d5e7"/><stop offset="1" stop-color="#e9fbff"/></linearGradient><marker id="rayArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ed7527"/></marker></defs>
+        <path d="M30 150H720" stroke="#718575" stroke-dasharray="7 5" stroke-width="2"/>
+        <path d="M330 30Q390 150 330 270Q270 150 330 30Z" fill="url(#lensGlass)" stroke="#167452" stroke-width="3"/>
+        <g fill="none" stroke="#ed7527" stroke-width="3" marker-end="url(#rayArrow)"><path d="M45 80H317"/><path d="M45 150H310"/><path d="M45 220H317"/><path d="M330 80L570 150L675 181"/><path d="M330 150H675"/><path d="M330 220L570 150L675 119"/></g>
+        <circle cx="330" cy="150" r="4" fill="#167452"/><circle cx="570" cy="150" r="5" fill="#167452"/>
+        <g fill="#15372f" font-family="Arial" font-size="20"><text x="338" y="176">O</text><text x="559" y="184">F</text><text x="43" y="52">Chùm tia tới song song</text><text x="406" y="52">Chùm tia ló hội tụ</text></g>
+        <text x="400" y="274" font-size="16" fill="#586e61">Sơ đồ minh họa, không dùng để đo.</text>
+      </svg>
+      <p id="openingMessage" class="busy"></p>
+      <p><strong>Thấu kính hội tụ:</strong> vật ngoài khoảng tiêu cự cho ảnh thật, ngược chiều; vật trong khoảng tiêu cự cho ảnh ảo, cùng chiều và lớn hơn vật.</p>
+      <p><strong>Thấu kính phân kì:</strong> vật ở mọi vị trí trước thấu kính cho ảnh ảo, cùng chiều và nhỏ hơn vật.</p>
+      <p><strong>Ảnh thật</strong> hứng được trên màn chắn; <strong>ảnh ảo</strong> không hứng được trên màn chắn.</p>
+      <p class="muted">Căn cứ SGK: Mục II, Hình 8.5a, trang 41; khung Em đã học, trang 46.</p>
+    </div>
+    <p id="savedMessage" class="busy" role="status"></p><p class="muted" id="resultMode"></p><p id="timingNote" class="notice" hidden>Thời lượng lượt này chưa đạt kiểm tra hợp lí; không dùng thời gian này để ưu tiên xếp hạng.</p>
+    <div class="actions"><button id="showReview" type="button">Xem lại đáp án</button><button id="showRank" type="button">Xem xếp hạng</button><button id="newAttempt" type="button" class="primary">Bắt đầu lượt mới</button></div>
+    <div id="review" hidden></div>
+  </section>
+  <section id="ranking" class="card" hidden>
+    <h2>Bảng xếp hạng</h2><p class="muted">Lấy lượt điểm cao nhất theo từng mã học sinh trong đợt. Cùng điểm ưu tiên thời gian ngắn hơn đã được kiểm tra; thời gian chưa hợp lí đứng sau lượt có thời gian hợp lí. Cùng điểm và thời gian được đồng hạng.</p>
+    <div class="filters">
+      <div class="full"><label for="rankSchool">Trường / phân hiệu</label><select id="rankSchool" disabled></select></div>
+      <div><label for="rankGame">Bài học</label><select id="rankGame"></select></div>
+      <div><label for="rankRound">Đợt triển khai</label><select id="rankRound"></select></div>
+      <div><label for="rankClass">Lớp</label><select id="rankClass"><option value="">Tất cả lớp trong trường/phân hiệu</option></select></div>
+      <div><label for="rankMode">Chế độ</label><select id="rankMode"><option value="all">Tất cả chế độ</option><option value="luot_dau">Lượt đầu</option><option value="luyen_tap">Luyện tập</option><option value="thi_dua">Thi đua</option></select></div>
+    </div>
+    <button id="refreshRank" type="button">Cập nhật xếp hạng</button><p id="rankStatus" class="muted" role="status"></p>
+    <div id="rankError" class="error" role="alert" hidden></div><p id="identityNote" class="notice" hidden></p>
+    <div class="tableWrap"><table><thead><tr><th>Hạng</th><th id="rankNameHeading">Tên hiển thị / mã</th><th>Lớp</th><th>Điểm</th><th>Thời gian</th></tr></thead><tbody id="rankBody"></tbody></table></div>
+    <p id="rankLimit" class="muted">Hiển thị tối đa 100 vị trí. Chỉ so sánh cùng phiên bản nội dung; dữ liệu gốc vẫn nằm trong bảng tính của giáo viên.</p>
+  </section>
+  <footer>© Cô Mến-KHTN · <span id="framework"></span></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script>
+'use strict';
+const INITIAL_GAME = "bai_08";
+const TEACHER_VIEW = false;
+const TEACHER_STORE="cm_teacher_bai08_session";
+let scChosen="";
+let STORE_KEY ='cm_khtn9_gold_bai08_'+INITIAL_GAME;
+const OWN_STORE_KEY=STORE_KEY;
+const $=id=>document.getElementById(id);
+const S={catalog:null,session:null,answers:[],index:0,pending:null,result:null,busy:false,sound:false,audio:null,clock:null,storage:true,rankSeq:0,teacherAuth:null,teacherFilters:null,autoClock:null,rankBusy:false,mining:{},miningBusy:false};
+const modeName={luot_dau:'Lượt đầu',luyen_tap:'Luyện tập',thi_dua:'Thi đua'};
+function show(id,yes=true){$(id).hidden=!yes;}
+function error(id,e){$(id).textContent=e ? (e.message || String(e)) : '';show(id,!!e);}
+function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+function option(value,text){const n=node('option',text);n.value=value;return n;}
+function rpc(name,payload){return Promise.resolve().then(()=>SC_FREE_RPC(name,payload));
+  return new Promise((resolve,reject)=>{
+    if (!window.google || !google.script || !google.script.run){reject(new Error('Hãy mở đường dẫn /exec của ứng dụng đã triển khai.'));return;}
+    let done=false;const timeout=setTimeout(()=>{if(!done){done=true;reject(new Error('Kết nối chậm. Hãy thử lại; bài làm hiện tại vẫn được giữ.'));}},35000);
+    const finish=(fn,v)=>{if(!done){done=true;clearTimeout(timeout);fn(v);}};
+    google.script.run.withSuccessHandler(v=>finish(resolve,v)).withFailureHandler(e=>finish(reject,e))[scChosen && !TEACHER_VIEW && ["getGameData", "startGame", "submitGame", "getLeaderboard", "checkGardenAnswer", "getFishingState", "gradeFishingAnswer", "checkAnswer", "checkMiningAnswer", "getMiningState", "getRunnerState", "answerRunner", "checkBubbleAnswer", "getBubbleState", "checkTreasureAnswer", "getTreasureState", "checkBellAnswer", "getBellState", "checkMillionAnswer", "getMillionState", "useMillionLifeline", "checkFarmAnswer", "getFarmState"].includes(name)?'smartRpc':name](scChosen && !TEACHER_VIEW && ["getGameData", "startGame", "submitGame", "getLeaderboard", "checkGardenAnswer", "getFishingState", "gradeFishingAnswer", "checkAnswer", "checkMiningAnswer", "getMiningState", "getRunnerState", "answerRunner", "checkBubbleAnswer", "getBubbleState", "checkTreasureAnswer", "getTreasureState", "checkBellAnswer", "getBellState", "checkMillionAnswer", "getMillionState", "useMillionLifeline", "checkFarmAnswer", "getFarmState"].includes(name)?{code:scChosen,method:name,payload}:payload);
+  });
+}
+function persist(){
+  if(!S.session)return;
+  try{SC_FREE_STORAGE.setItem(STORE_KEY,JSON.stringify({session:S.session,answers:S.answers,index:S.index,pending:S.pending,result:S.result,mining:S.mining}));}
+  catch(e){S.storage=false;show('storageNotice');}
+}
+function readLocal(){try{return JSON.parse(SC_FREE_STORAGE.getItem(STORE_KEY)||'null');}catch(e){S.storage=false;show('storageNotice');return null;}}
+function clearLocal(){try{SC_FREE_STORAGE.removeItem(STORE_KEY);}catch(e){show('storageNotice');}}
+function fmtTime(sec){sec=Math.max(0,Math.floor(sec));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
+function elapsed(){return Math.max(0,Math.round((Date.now()-S.session.localStart)/1000));}
+function beep(success=false){
+  if(!S.sound || !S.audio)return;
+  try{S.audio.resume();[0,...(success?[.12,.24]:[])].forEach((delay,i)=>{
+    const o=S.audio.createOscillator(),g=S.audio.createGain(),t=S.audio.currentTime+delay;
+    o.frequency.value=success?[523,659,784][i]:440;g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);o.connect(g);g.connect(S.audio.destination);o.start(t);o.stop(t+.15);
+  });}catch(e){}
+}
+function toggleSound(){
+  S.sound=!S.sound;
+  if(S.sound){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)throw new Error('no audio');S.audio=S.audio||new A();S.audio.resume();}catch(e){S.sound=false;}}
+  $('sound').textContent='♪ Âm thanh: '+(S.sound?'Bật':'Tắt');$('sound').setAttribute('aria-pressed',String(S.sound));beep();
+}
+function schoolChanged(){
+  const code=$('schoolSelect').value,school=S.catalog.schools.find(x=>x.code===code),other=code==='OTHER';
+  show('schoolCustomWrap',other);$('schoolCustom').required=other;
+  $('classSelect').replaceChildren(option('',school?'Chọn lớp':'Chọn trường trước'));$('classSelect').disabled=!school;
+  if(school){school.classes.forEach(c=>$('classSelect').append(option(c,c)));$('classSelect').append(option('CUSTOM','Lớp khác – tự nhập'));if(other)$('classSelect').value='CUSTOM';}
+  $('classCustom').value='';classChanged();
+}
+function classChanged(){const yes=$('classSelect').value==='CUSTOM';show('classCustomWrap',yes);$('classCustom').required=yes;}
+function updateLesson(){
+  const g=S.catalog.games.find(x=>x.id===$('gameSelect').value);
+  if(!g){$('lesson').textContent='Bài này chưa có nội dung đã duyệt.';return;}
+  setGameCopy(g);
+}
+function setGameCopy(g){
+  $('mainTitle').textContent='Đào vàng tri thức';$('lesson').textContent=g.lesson;
+  $('missionTitle').textContent='Chinh phục mỏ vàng tri thức!';
+  $('missionIntro').textContent='Thu thập vàng bằng kiến thức về thấu kính, tia sáng và ảnh của vật.';
+  $('missionSteps').replaceChildren(...['Bấm Bắt đầu để chơi tự do.','Thả móc hoặc chọn một cục vàng, chọn đáp án rồi bấm Chốt đáp án.','Hoàn thành 10 thử thách và nộp kết quả để xem xếp hạng.'].map(t=>node('li',t)));
+  $('missionGoal').textContent='Đúng ít nhất '+g.pass+'/10 câu: nhận huy hiệu Thợ đào vàng tri thức. Mỗi câu đúng thu được một cục vàng.';
+  $('submit').textContent='Hoàn tất đào vàng – Nộp kết quả';
+  $('playHelp').textContent='Câu đã chốt không được sửa. Có thể mở lại để xem giải thích.';
+  show('boardBadge',false);show('lensSolution',false);
+}
+function canVisit(i){return i>=0 && i<S.answers.length;}
+function visit(i){if(!canVisit(i)||S.miningBusy)return;S.index=i;persist();renderQuestion(true);}
+function animateTile(){
+  const card=$('exhibits').children[S.index];if(!card)return;
+  card.classList.remove('install');void card.offsetWidth;card.classList.add('install');
+}
+function renderBoard(){
+  const count=Object.keys(S.mining).length, gold=Object.values(S.mining).filter(v=>v.correct).length;
+  $('galleryStatus').textContent='Đã chốt '+count+'/10 câu · Thu được '+gold+' cục vàng';
+  $('exhibits').replaceChildren();
+  S.answers.forEach((v,i)=>{
+    const m=S.mining[i],b=node('button',(m?(m.correct?'✓':'×'):'◆')+' '+(i+1),'goldChoice'+(i===S.index?' active':''));b.type='button';
+    b.classList.toggle('goldWon',!!m&&m.correct);b.classList.toggle('goldLost',!!m&&!m.correct);b.disabled=S.miningBusy||!!M.animation;
+    b.setAttribute('aria-label','Cục vàng '+(i+1)+(m?(m.correct?', đã thu được':', chưa thu được'):''));
+    b.addEventListener('click',()=>pullGold(i));$('exhibits').append(b);
+  });
+  $('grabGold').disabled=!WORLD||S.miningBusy||!!M.animation||!!S.pending||!!S.result||count===10;
+}
+async function load(){
+  show('loading');show('reloadData',false);error('globalError',null);
+  try{
+    S.catalog=await rpc('getGameData',{});$('framework').textContent=S.catalog.framework;$('roundLabel').textContent='Chế độ: '+S.catalog.round;
+    ['gameSelect','rankGame'].forEach(id=>{$(id).replaceChildren();S.catalog.games.forEach(g=>$(id).append(option(g.id,g.lesson)));});
+    $('schoolSelect').replaceChildren(option('','Chọn trường / phân hiệu'));S.catalog.schools.forEach(s=>$('schoolSelect').append(option(s.code,s.name)));
+    const selected=S.catalog.games.some(g=>g.id===INITIAL_GAME);
+    if(selected)$('gameSelect').value=INITIAL_GAME;
+    if(TEACHER_VIEW){
+      $('mainTitle').textContent='Bảng xếp hạng lớp học';$('lesson').textContent='Trang giáo viên · © Cô Mến-KHTN';show('sound',false);$('rankNameHeading').textContent='Họ và tên học sinh';
+      try{S.teacherAuth=JSON.parse(SC_FREE_STORAGE.getItem(TEACHER_STORE)||'null');}catch(e){}
+      if(S.teacherAuth){try{await openTeacher();}catch(e){teacherExpired(e);}}else show('teacherLoginPanel');
+      return;
+    }
+    updateLesson();show('setup');
+    const saved=readLocal();
+    if(saved && saved.session && saved.session.game && saved.session.game.id===INITIAL_GAME && Array.isArray(saved.answers) && saved.answers.length===saved.session.game.questions.length){
+      S.session=saved.session;S.answers=saved.answers;S.index=Math.min(saved.index||0,S.answers.length-1);S.pending=saved.pending;S.result=saved.result;S.mining=await rpc('getMiningState',{attemptId:S.session.attemptId,token:S.session.token});Object.keys(S.mining).forEach(i=>S.answers[i]=S.mining[i].answer);
+      enterPlay();if(S.result)renderResult(false);else if(S.pending){$('saveStatus').textContent='Bài đã chốt trên trình duyệt. Hãy gửi lại để xác nhận lưu đầy đủ.';show('retry');}
+    }else if(!selected){throw new Error('Bài trong đường dẫn chưa được xây dựng. Dự án này chỉ có Bài 8.');}
+  }catch(e){error('globalError',e);show('reloadData');}finally{show('loading',false);}
+}
+async function start(e){
+  e.preventDefault();if(S.busy)return;error('entryError',null);
+  const g=S.catalog.games.find(x=>x.id===$('gameSelect').value);if(!g)return;
+  const p={gameId:g.id,version:g.version,configRevision:S.catalog.configRevision,studentId:$('studentId').value,schoolCode:$('schoolSelect').value,schoolName:$('schoolCustom').value,
+    classType:$('classSelect').value==='CUSTOM'?'custom':'listed',studentClass:$('classSelect').value==='CUSTOM'?$('classCustom').value:$('classSelect').value,studentCode:$('studentCode').value,mode:$('mode').value};
+  S.busy=true;$('start').disabled=true;$('start').textContent='Đang nhận nhiệm vụ…';beep();
+  try{const session=await rpc('startGame',p);session.localStart=Date.now();S.session=session;S.answers=Array(session.game.questions.length).fill(null);S.index=0;S.pending=null;S.result=null;S.mining={};enterPlay();persist();}
+  catch(e){error('entryError',e);}finally{S.busy=false;$('start').disabled=false;$('start').textContent='Bắt đầu nhiệm vụ →';if(S.session)renderQuestion();}
+}
+function enterPlay(){
+  show('setup',false);show('play');show('result',false);show('ranking',false);show('review',false);$('showReview').textContent='Xem lại đáp án';$('rankClass').replaceChildren(option('','Tất cả lớp trong trường/phân hiệu'));show('retry',false);error('saveError',null);$('saveStatus').textContent='';
+  setGameCopy(S.session.game);
+  $('lesson').textContent=S.session.game.lesson;
+  $('playerLabel').textContent='Người chơi tự do';
+  clearInterval(S.clock);$('timer').textContent=fmtTime(S.pending?S.pending.elapsedSeconds:elapsed());
+  if(!S.result && !S.pending)S.clock=setInterval(()=>{$('timer').textContent=fmtTime(elapsed());},1000);
+  renderQuestion();
+}
+function renderQuestion(focus=false){
+  const qs=S.session.game.questions,q=qs[S.index],frozen=!!S.pending||!!S.result||S.miningBusy||!!S.mining[S.index];
+  $('qTag').textContent='THỬ THÁCH '+String(S.index+1).padStart(2,'0')+' / '+qs.length;$('question').textContent=q.text;$('options').replaceChildren();
+  q.options.forEach((text,i)=>{
+    const b=node('button',undefined,'option'+(S.answers[S.index]===i?' chosen':''));b.type='button';b.disabled=frozen;b.setAttribute('aria-pressed',String(S.answers[S.index]===i));
+    b.append(node('span',String.fromCharCode(65+i),'letter'),node('span',text));
+    b.addEventListener('click',()=>{const first=!Number.isInteger(S.answers[S.index]);S.answers[S.index]=i;beep();persist();renderQuestion();if(first)animateTile();});$('options').append(b);
+  });
+  const count=Object.keys(S.mining).length;$('progressText').textContent=Object.keys(S.mining).length+'/'+qs.length+' câu đã chốt';$('progressFill').style.width=(count/qs.length*100)+'%';$('progress').setAttribute('aria-valuenow',String(count));$('progress').setAttribute('aria-valuemax',String(qs.length));
+  $('tiles').replaceChildren();qs.forEach((q,i)=>{
+    const verdict=S.result?(S.result.review[i].studentAnsIndex===S.result.review[i].correctIndex?' correct':' wrong'):'';
+    const b=node('button',String(i+1),'tile'+(Number.isInteger(S.answers[i])?' selected':'')+(i===S.index?' current':'')+verdict);b.type='button';b.disabled=!canVisit(i);b.setAttribute('aria-label','Câu '+(i+1)+(Number.isInteger(S.answers[i])?', đã chọn':', chưa chọn'));if(i===S.index)b.setAttribute('aria-current','step');
+    b.addEventListener('click',()=>visit(i));$('tiles').append(b);
+  });
+  $('prev').disabled=S.index===0;$('next').disabled=S.index===qs.length-1 || !canVisit(S.index+1);$('submit').disabled=!!S.pending||!!S.result||S.busy||S.miningBusy;
+  $('prev').disabled=$('prev').disabled||S.miningBusy;$('next').disabled=$('next').disabled||S.miningBusy;
+  $('checkGold').disabled=frozen||!Number.isInteger(S.answers[S.index]);
+  const m=S.mining[S.index];show('goldFeedback',!!m);if(m)$('goldFeedback').textContent=(m.correct?'✓ Chính xác! Vàng đã vào xe. ':'× Vàng đã rơi xuống. Đáp án đúng: '+String.fromCharCode(65+m.correctIndex)+'. ')+m.explanation+' Căn cứ SGK: '+m.source;
+  renderBoard();
+  if(focus)$('question').focus();
+}
+async function submit(){
+  if(S.busy||S.result)return;
+  if(!S.pending){
+    const first=S.answers.findIndex((v,i)=>!S.mining[i]);
+    if(first!==-1){S.index=first;renderQuestion(true);error('saveError','Bạn còn câu chưa chốt. Hãy chốt đáp án đủ 10 câu trước khi nộp.');return;}
+    S.pending={attemptId:S.session.attemptId,token:S.session.token,gameId:S.session.game.id,version:S.session.game.version,answers:S.answers.slice(),elapsedSeconds:elapsed()};
+    clearInterval(S.clock);persist();
+  }
+  S.busy=true;show('retry',false);error('saveError',null);$('saveStatus').textContent='Đang chấm điểm trên thiết bị…';renderQuestion();beep();
+  try{
+    const r=await rpc('submitGame',S.pending);if(r.status!=='success'||!r.saved)throw new Error('Chưa chấm xong.');
+    S.result=r;persist();renderResult(true);
+  }catch(e){$('saveStatus').textContent='Chưa chấm xong. Hãy thử lại trong phiên chơi này.';error('saveError',e);show('retry');}
+  finally{S.busy=false;renderQuestion();}
+}
+function renderResult(celebrate){
+  const r=S.result;clearInterval(S.clock);show('retry',false);error('saveError',null);show('result');$('timer').textContent=fmtTime(r.duration);
+  $('resultTitle').textContent=r.unlocked?'Bạn là Thợ đào vàng tri thức!':'Đã hoàn thành mỏ vàng. Hãy luyện tập thêm!';
+  show('boardBadge',r.unlocked);show('lensSolution');
+  $('result').classList.toggle('opening',r.unlocked&&celebrate);$('openingMessage').textContent=r.unlocked?'🎉 Bạn đã chinh phục mỏ vàng thấu kính!':'Hãy xem các câu cần ôn và lời giải để củng cố kiến thức về thấu kính.';
+  $('score').textContent=r.score;$('correct').textContent=r.correctCount+'/'+r.total;$('duration').textContent=fmtTime(r.duration);
+  $('saveStatus').textContent='Đã chấm điểm. Không lưu kết quả.';$('savedMessage').textContent='✓ Đã chấm bài trên thiết bị. Không lưu vào bảng điểm.';
+  $('resultMode').textContent=(modeName[r.mode]||r.mode)+' · Lượt thứ '+r.ordinal+' · Đợt '+S.session.meta.round+' · Mã lượt: '+r.attemptId;
+  show('timingNote',!r.timingValid);buildReview();
+  $('rankSchool').replaceChildren(option(S.session.meta.schoolCode==='OTHER'?'OTHER:'+S.session.meta.schoolName.toLocaleLowerCase('vi'):S.session.meta.schoolCode,S.session.meta.schoolName));
+  $('rankGame').value=S.session.game.id;$('rankRound').replaceChildren(option(S.session.meta.round,S.session.meta.round));
+  if(celebrate){beep(r.unlocked);$('result').scrollIntoView({behavior:'smooth',block:'start'});}renderQuestion();
+}
+function buildReview(){
+  $('review').replaceChildren();S.result.review.forEach((q,i)=>{
+    const d=node('details'),ok=q.studentAnsIndex===q.correctIndex;d.append(node('summary',(i+1)+'. '+q.text+' — '+(ok?'Đúng':'Chưa đúng')));
+    const list=node('div',undefined,'reviewOptions');q.options.forEach((t,k)=>{const p=node('p',String.fromCharCode(65+k)+'. '+t+(k===q.studentAnsIndex?' (Bạn chọn)':'')+(k===q.correctIndex?' ✓ Đáp án đúng':''),k===q.correctIndex?'reviewAnswer':(k===q.studentAnsIndex?'wrongText':''));list.append(p);});
+    d.append(list,node('p',q.explanation),node('p','Căn cứ SGK: '+q.source,'muted'));$('review').append(d);
+  });
+}
+async function leaderboard(){
+  if(TEACHER_VIEW?!S.teacherAuth:!S.result)return;const seq=++S.rankSeq;S.rankBusy=true;show('ranking');error('rankError',null);$('rankStatus').textContent='Đang cập nhật…';$('refreshRank').disabled=true;
+  try{
+    const params={gameId:$('rankGame').value,schoolKey:$('rankSchool').value,studentClass:$('rankClass').value,round:$('rankRound').value,mode:$('rankMode').value};
+    const auth=TEACHER_VIEW?{teacherToken:S.teacherAuth.teacherToken}:{attemptId:S.session.attemptId,token:S.session.token};
+    const r=await rpc(TEACHER_VIEW?'getTeacherLeaderboard':'getLeaderboard',Object.assign(params,auth));
+    if(seq!==S.rankSeq)return;
+    const currentRound=$('rankRound').value,currentClass=$('rankClass').value;
+    if(TEACHER_VIEW){S.teacherFilters=r.filters;populateTeacherFilters($('rankSchool').value,currentRound,currentClass);}else{
+      $('rankRound').replaceChildren(...r.rounds.map(x=>option(x,x)));$('rankRound').value=currentRound;
+      $('rankClass').replaceChildren(option('','Tất cả lớp trong trường/phân hiệu'),...r.classes.map(x=>option(x,x)));$('rankClass').value=r.classes.includes(currentClass)?currentClass:'';
+    }
+    $('rankStatus').textContent=r.attempts+' lượt đã lưu · '+r.groups+(r.hasNameFallback?' nhóm nhận diện tạm':' mã học sinh')+' · '+r.version+(TEACHER_VIEW?' · Cập nhật '+new Date().toLocaleTimeString('vi-VN'):'');
+    show('identityNote',r.hasNameFallback);$('identityNote').textContent='Có lượt chưa có mã học sinh. Các lượt này được gom tạm theo họ tên + trường/phân hiệu + lớp; người trùng tên có thể bị gom chung, khác cách viết có thể bị tách. Số nhóm không phải số học sinh đã xác minh.';
+    $('rankBody').replaceChildren();r.rows.forEach(x=>{const tr=node('tr');[x.rank,x.displayName,x.studentClass,x.score,x.duration===null?'Không xét thời gian':fmtTime(x.duration)].forEach(t=>tr.append(node('td',String(t))));$('rankBody').append(tr);});
+    if(!r.rows.length){const tr=node('tr'),td=node('td','Chưa có kết quả phù hợp bộ lọc.');td.colSpan=5;tr.append(td);$('rankBody').append(tr);}
+  }catch(e){if(seq===S.rankSeq){$('rankStatus').textContent='Chưa tải được xếp hạng.';error('rankError',e);if(TEACHER_VIEW && /Phiên giáo viên hết hạn/.test(e.message||String(e)))teacherExpired(e);}}finally{if(seq===S.rankSeq){S.rankBusy=false;$('refreshRank').disabled=false;}}
+}
+function newAttempt(){
+  if(!S.result)return;S.rankSeq++;clearLocal();clearInterval(S.clock);S.session=null;S.answers=[];S.index=0;S.pending=null;S.result=null;
+  show('play',false);show('result',false);show('ranking',false);show('setup');$('mode').value='luyen_tap';updateLesson();$('entry').scrollIntoView({behavior:'smooth'});
+}
+function teacherExpired(e){
+  stopAuto();S.rankSeq++;S.rankBusy=false;S.teacherAuth=null;S.teacherFilters=null;
+  try{SC_FREE_STORAGE.removeItem(TEACHER_STORE);}catch(err){}
+  show('ranking',false);show('teacherTools',false);show('teacherLoginPanel');
+  $('rankBody').replaceChildren();error('teacherLoginError',e);
+}
+function populateTeacherFilters(schoolKey,round,cls){
+  const f=S.teacherFilters;if(!f)return;
+  const chosen=f.schools.find(s=>s.key===schoolKey)||f.schools[0];
+  $('rankSchool').replaceChildren(...f.schools.map(s=>option(s.key,s.name)));$('rankSchool').value=chosen.key;$('rankSchool').disabled=false;
+  const scopes=f.scopes.filter(s=>s.schoolKey===chosen.key);
+  const rounds=Array.from(new Set([f.round,...scopes.map(s=>s.round)])).sort();
+  $('rankRound').replaceChildren(...rounds.map(r=>option(r,r)));$('rankRound').value=rounds.includes(round)?round:f.round;
+  const classes=Array.from(new Set([...chosen.classes,...scopes.filter(s=>s.round===$('rankRound').value).flatMap(s=>s.classes)])).sort();
+  $('rankClass').replaceChildren(option('','Tất cả lớp trong trường/phân hiệu'),...classes.map(c=>option(c,c)));$('rankClass').value=classes.includes(cls)?cls:'';
+}
+async function openTeacher(){
+  S.teacherFilters=await rpc('getTeacherFilters',{teacherToken:S.teacherAuth.teacherToken});
+  populateTeacherFilters($('rankSchool').value,$('rankRound').value,$('rankClass').value);
+  show('teacherLoginPanel',false);show('teacherTools');show('ranking');$('rankLimit').textContent='Trang giáo viên hiển thị toàn bộ vị trí phù hợp bộ lọc. Chỉ so sánh cùng phiên bản nội dung.';
+  $('teacherSessionNote').textContent='Phiên đăng nhập tối đa 2 giờ. Bộ lọc được giữ khi tự cập nhật.';
+  await leaderboard();
+}
+async function loginTeacher(e){
+  e.preventDefault();if(S.busy)return;S.busy=true;error('teacherLoginError',null);$('teacherLoginButton').disabled=true;
+  const password=$('teacherPassword').value;$('teacherPassword').value='';
+  try{
+    S.teacherAuth=await rpc('teacherLogin',{password:password});
+    try{SC_FREE_STORAGE.setItem(TEACHER_STORE,JSON.stringify(S.teacherAuth));}catch(err){}
+    await openTeacher();
+  }catch(err){teacherExpired(err);}finally{S.busy=false;$('teacherLoginButton').disabled=false;}
+}
+function stopAuto(){
+  clearInterval(S.autoClock);S.autoClock=null;$('autoRank').textContent='Tự cập nhật 20 giây: Tắt';$('autoRank').setAttribute('aria-pressed','false');
+}
+function toggleAuto(){
+  if(S.autoClock){stopAuto();return;}
+  if(!S.teacherAuth)return;
+  S.autoClock=setInterval(()=>{if(!S.rankBusy && !document.hidden)leaderboard();},20000);
+  $('autoRank').textContent='Tự cập nhật 20 giây: Bật';$('autoRank').setAttribute('aria-pressed','true');
+}
+async function logoutTeacher(){
+  const auth=S.teacherAuth;teacherExpired(null);
+  if(auth){try{await rpc('teacherLogout',{teacherToken:auth.teacherToken});}catch(e){}}
+}
+
+const M={angle:0,animation:null,start:0,reduced:window.matchMedia('(prefers-reduced-motion: reduce)').matches};
+const GOLD=Array.from({length:10},(_,i)=>({x:70+(i%5)*125,y:240+Math.floor(i/5)*145}));
+let WORLD=null;
+function initMine3D(){
+  try{
+    if(!window.THREE)throw new Error('Không tải được thư viện 3D. Kiểm tra kết nối Internet rồi tải lại trang.');
+    const T=THREE,canvas=$('mineCanvas'),renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(640,480,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;
+    const scene=new T.Scene();scene.background=new T.Color('#a4e4eb');scene.fog=new T.Fog('#a4e4eb',22,48);
+    const camera=new T.PerspectiveCamera(42,640/480,.1,100);camera.position.set(1.5,5.4,16.8);camera.lookAt(0,3.35,0);
+    scene.add(new T.HemisphereLight(0xffffdf,0x423022,2.2));const sun=new T.DirectionalLight(0xffffff,3.3);sun.position.set(-5,12,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-10;sun.shadow.camera.right=10;sun.shadow.camera.top=10;sun.shadow.camera.bottom=-8;sun.shadow.normalBias=.035;scene.add(sun);
+    const mat=(color,metalness=0,roughness=.6)=>new T.MeshStandardMaterial({color,metalness,roughness});
+    const dirt=mat('#8c5635'),grass=mat('#7bbb3c'),wood=mat('#774724'),green=mat('#158854'),skin=mat('#ffd0a1'),orange=mat('#f57b24',.15),steel=mat('#b0ccd2',.85,.23),black=mat('#263a35'),goldMat=mat('#ffcc35',.8,.22);
+    function mesh(geo,material,x,y,z,parent=scene){const m=new T.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+    const box=(w,h,d,m,x,y,z,parent)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,parent);
+    const sphere=(r,m,x,y,z,parent)=>mesh(new T.SphereGeometry(r,24,16),m,x,y,z,parent);
+    // Mỏ cắt lớp, các vật thể chính đều là hình khối WebGL.
+    box(11.1,5.2,1.1,dirt,0,2.55,-1.1);box(11.3,.18,2.7,grass,0,5.22,-.7);box(13,.3,8,grass,0,-.45,-2);
+    for(let i=0;i<26;i++){const rock=mesh(new T.DodecahedronGeometry(.12+(i%3)*.035),mat(i%2?'#aa704a':'#70422c'),-5+(i*1.27)%10,.4+(i*.71)%4.5,-.43);rock.scale.set(1.8,.7,.6);}
+    for(let i=0;i<5;i++){const hill=mesh(new T.ConeGeometry(2.2+(i%2),3,6),grass,-9+i*4,5.4,-6);hill.rotation.y=i;}
+    // Thợ mỏ: đầu, mũ, đèn, tay, chân, giày và khuôn mặt.
+    const miner=new T.Group();miner.position.set(-.25,5.35,0);scene.add(miner);
+    box(.7,.95,.5,green,0,.95,0,miner);sphere(.37,skin,0,1.72,0,miner);
+    const hat=mesh(new T.SphereGeometry(.41,24,16,0,Math.PI*2,0,Math.PI/2),goldMat,0,1.88,0,miner);mesh(new T.CylinderGeometry(.49,.49,.09,24),goldMat,0,1.85,0,miner);sphere(.09,mat('#fff9cc',.1,.15),0,1.96,.39,miner);
+    for(const sign of [-1,1]){box(.23,.56,.3,black,sign*.21,.27,0,miner);box(.32,.17,.52,black,sign*.21,.04,.1,miner);const arm=box(.2,.66,.22,green,sign*.48,1.03,.1,miner);arm.rotation.z=sign*.3;sphere(.13,skin,sign*.58,.72,.12,miner);sphere(.043,black,sign*.13,1.75,.345,miner);}
+    // Xe chở vàng: khung, thành xe, bốn bánh tròn.
+    const cart=new T.Group();cart.position.set(3,5.55,.25);scene.add(cart);box(2.05,.16,1.1,steel,0,0,0,cart);box(2.1,.65,.12,orange,0,.35,.6,cart);box(2.1,.65,.12,orange,0,.35,-.6,cart);box(.12,.65,1.2,orange,-1.05,.35,0,cart);box(.12,.65,1.2,orange,1.05,.35,0,cart);
+    for(const xx of [-.7,.7])for(const zz of [-.63,.63]){const wheel=mesh(new T.CylinderGeometry(.22,.22,.18,24),black,xx,-.2,zz,cart);wheel.rotation.x=Math.PI/2;sphere(.08,steel,xx,-.2,zz+(zz>0?.11:-.11),cart);}
+    box(.7,.3,.55,wood,0,5.33,.2);const spool=mesh(new T.CylinderGeometry(.22,.22,.6,24),steel,0,5.6,.3);spool.rotation.z=Math.PI/2;
+    const rope=mesh(new T.CylinderGeometry(.025,.025,1,10),wood,0,4.8,.6);
+    const hook=new T.Group();scene.add(hook);const curve=new T.CatmullRomCurve3([new T.Vector3(-.2,0,0),new T.Vector3(-.2,-.18,0),new T.Vector3(0,-.3,0),new T.Vector3(.2,-.18,0),new T.Vector3(.2,0,0)]);mesh(new T.TubeGeometry(curve,24,.045,8,false),steel,0,0,0,hook);
+    function label(n){const c=document.createElement('canvas');c.width=128;c.height=128;const q=c.getContext('2d');q.font='bold 82px Arial';q.fillStyle='#603800';q.textAlign='center';q.textBaseline='middle';q.fillText(n,64,68);const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthTest:true}));sp.scale.set(.55,.55,1);return sp;}
+    const nuggets=GOLD.map((g,i)=>{const group=new T.Group();const nug=mesh(new T.DodecahedronGeometry(.47,0),goldMat,0,0,0,group);nug.scale.set(1.15,.88,.8);nug.rotation.set(.3,i*.7,.15);group.add(label(i+1));group.children[1].position.z=.47;scene.add(group);return group;});
+    const ray=new T.Raycaster(),pointer=new T.Vector2();canvas.addEventListener('pointerup',e=>{if(S.miningBusy||M.animation)return;const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(nuggets,true)[0];if(hit){let o=hit.object;while(o.parent&&!nuggets.includes(o))o=o.parent;const i=nuggets.indexOf(o);if(i>=0)pullGold(i);}});
+    WORLD={T,renderer,scene,camera,rope,hook,nuggets};show('webglStatus',false);
+  }catch(e){error('webglStatus',e);$('grabGold').disabled=true;}
+}
+function drawMine(t){
+  if(!WORLD){if(M.animation){const a=M.animation;M.animation=null;a.done();}return;}
+  const {T,renderer,scene,camera,rope,hook,nuggets}=WORLD;
+  let end={x:320+Math.sin(M.angle)*72,y:155+Math.cos(M.angle)*72},anim=M.animation;
+  if(anim){const p=Math.min(1,(t-M.start)/850),g=GOLD[anim.i];end={x:320+(g.x-320)*p,y:155+(g.y-155)*p};if(anim.kind!=='pick')end={x:g.x+(anim.kind==='win'?510-g.x:0)*p,y:g.y+(anim.kind==='win'?94-g.y:510-g.y)*p};if(p>=1){M.animation=null;anim.done();}}
+  if(!anim)M.angle=M.reduced?0:Math.sin(t/950)*1.05;
+  const toWorld=(x,y)=>new T.Vector3((x-320)/65,(480-y)/65,.7);
+  const tip=toWorld(end.x,end.y),pivot=toWorld(320,145);hook.position.copy(tip);
+  const delta=tip.clone().sub(pivot);rope.position.copy(pivot).add(tip).multiplyScalar(.5);rope.scale.y=delta.length();rope.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());
+  let won=0;nuggets.forEach((n,i)=>{const v=S.mining[i];n.visible=!v||v.correct;let target=toWorld(GOLD[i].x,GOLD[i].y);if(v&&v.correct){target=new T.Vector3(2.2+(won%5)*.37,5.8+Math.floor(won/5)*.38,.22);won++;}n.scale.setScalar(v&&v.correct?.46:1);if(anim&&anim.i===i&&anim.kind!=='pick'){n.visible=true;target=tip;n.scale.setScalar(anim.kind==='win'?.8:1);}n.position.copy(target);});
+  renderer.render(scene,camera);
+}
+initMine3D();
+function mineLoop(t){if(!$('play').hidden)drawMine(t);requestAnimationFrame(mineLoop);}
+function mineAnimate(i,kind){return new Promise(resolve=>{M.start=performance.now();M.animation={i,kind,done:()=>{renderBoard();resolve();}};});}
+async function pullGold(i){
+  if(S.miningBusy||M.animation)return;
+  if(S.mining[i]||S.pending||S.result){visit(i);return;}
+  beep();await mineAnimate(i,'pick');visit(i);$('question').scrollIntoView({behavior:M.reduced?'auto':'smooth',block:'center'});
+}
+async function checkGold(){
+  const i=S.index,answer=S.answers[i];if(S.miningBusy||S.mining[i]||!Number.isInteger(answer)||S.pending||S.result)return;
+  S.miningBusy=true;error('saveError',null);renderQuestion();$('saveStatus').textContent='Đang kiểm tra câu trả lời…';
+  try{const v=await rpc('checkMiningAnswer',{attemptId:S.session.attemptId,token:S.session.token,index:i,answer});S.mining[i]=v;persist();beep(v.correct);await mineAnimate(i,v.correct?'win':'lose');$('saveStatus').textContent='Đã chốt câu '+(i+1)+'. Chọn cục vàng tiếp theo.';}
+  catch(e){error('saveError',e);$('saveStatus').textContent='Chưa nhận xác nhận. Bấm Chốt đáp án để thử lại.';}
+  finally{S.miningBusy=false;renderQuestion();}
+}
+$('checkGold').addEventListener('click',checkGold);
+$('grabGold').addEventListener('click',()=>{const left=GOLD.map((g,i)=>({i,angle:Math.atan2(g.x-320,g.y-155)})).filter(g=>!S.mining[g.i]);left.sort((a,b)=>Math.abs(a.angle-M.angle)-Math.abs(b.angle-M.angle));if(left.length)pullGold(left[0].i);});
+requestAnimationFrame(mineLoop);
+// Khởi động sau khi khai báo đủ trạng thái, phần tử và sự kiện.
+$('sound').addEventListener('click',toggleSound);$('schoolSelect').addEventListener('change',schoolChanged);$('classSelect').addEventListener('change',classChanged);
+$('gameSelect').addEventListener('change',updateLesson);$('entry').addEventListener('submit',start);$('submit').addEventListener('click',submit);$('retry').addEventListener('click',submit);
+$('prev').addEventListener('click',()=>visit(S.index-1));$('next').addEventListener('click',()=>visit(S.index+1));
+$('showReview').addEventListener('click',()=>{show('review',$('review').hidden);$('showReview').textContent=$('review').hidden?'Xem lại đáp án':'Ẩn đáp án';});
+$('showRank').addEventListener('click',leaderboard);$('refreshRank').addEventListener('click',leaderboard);
+['rankSchool','rankGame','rankRound','rankClass','rankMode'].forEach(id=>$(id).addEventListener('change',()=>{
+  if(TEACHER_VIEW && (id==='rankSchool'||id==='rankRound'))populateTeacherFilters($('rankSchool').value,id==='rankSchool'?'':$('rankRound').value,'');
+  else if(id==='rankRound')$('rankClass').value='';
+  leaderboard();
+}));
+$('newAttempt').addEventListener('click',newAttempt);$('reloadData').addEventListener('click',()=>location.reload());
+$('teacherLoginForm').addEventListener('submit',loginTeacher);$('autoRank').addEventListener('click',toggleAuto);$('teacherLogoutButton').addEventListener('click',logoutTeacher);
+
+
+// SMART CONNECT V3.3: nhận lựa chọn Sổ tay qua URL Apps Script hoặc mã nhớ cục bộ.
+const V3_ROUTE_KEY='cm_v32_route_live';
+let v3Resolved='',v3Label='',v3RouteKey='',v3Entered=false,v3Seq=0,v3Touched=false;
+function v3Valid(code){return /^[A-HJ-NP-Z2-9]{6}$/.test(code)||/^GV-[A-F0-9]{16}$/.test(code);}
+function v3Clear(){v3Seq++;v3Resolved='';v3Label='';v3RouteKey='';$('v3Go').hidden=true;}
+function scEnter(code,label,routeKey){
+ if(v3Entered)return;v3Entered=true;v3Seq++;
+ scChosen=code;STORE_KEY=OWN_STORE_KEY+(code?'_'+(routeKey||code):'');
+ $('scTeacherBadge').textContent=label;$('scTeacherBadge').hidden=false;
+ document.querySelector('main').inert=false;$('v3Gate').hidden=true;document.body.style.overflow='';load();
+}
+function v3Own(){
+ try{SC_FREE_STORAGE.removeItem(V3_ROUTE_KEY);}catch(e){}
+ scEnter('','Giáo viên: Cô Thùy Mến','');
+}
+$('v3Code').addEventListener('input',()=>{v3Touched=true;v3Clear();$('v3Find').disabled=false;$('v3Status').textContent='';});
+$('v3Own').addEventListener('click',()=>{v3Touched=true;v3Own();});
+async function v3Resolve(code,auto){
+ if(v3Entered)return;
+ v3Clear();const seq=v3Seq;
+ if(!v3Valid(code)){$('v3Status').textContent='Mã GV phải có 6 ký tự (hoặc mã GV dài đã cấp).';return;}
+ $('v3Find').disabled=true;$('v3Status').textContent='Đang kiểm tra giáo viên…';
+ try{
+  const r=await rpc('resolveTeacherRoute',{code});
+  if(v3Entered||seq!==v3Seq)return;
+  v3Resolved=code;v3RouteKey=r.routeKey||code;v3Label='Giáo viên: '+r.name+' · '+r.school;
+  if(auto){scEnter(code,v3Label,v3RouteKey);return;}
+  $('v3Status').textContent=v3Label+'. Kiểm tra đúng rồi bấm Vào trò chơi.';$('v3Go').hidden=false;
+ }catch(err){
+  if(v3Entered||seq!==v3Seq)return;
+  $('v3Status').textContent=(err.message||String(err))+' Hãy đổi mã tại Sổ tay hoặc nhập lại ở đây.';v3Clear();
+ }finally{if(!v3Entered)$('v3Find').disabled=false;}
+}
+$('v3CodeForm').addEventListener('submit',e=>{e.preventDefault();v3Touched=true;v3Resolve($('v3Code').value.trim().toUpperCase(),false);});
+$('v3Go').addEventListener('click',()=>{
+ if(v3Entered||!v3Resolved||$('v3Code').value.trim().toUpperCase()!==v3Resolved)return;
+ try{if($('v3Remember').checked)SC_FREE_STORAGE.setItem(V3_ROUTE_KEY,v3Resolved);else SC_FREE_STORAGE.removeItem(V3_ROUTE_KEY);}catch(e){}
+ scEnter(v3Resolved,v3Label,v3RouteKey);
+});
+function v3Start(){
+ if(TEACHER_VIEW){load();return;}
+ document.querySelector('main').inert=true;$('v3Gate').hidden=false;document.body.style.overflow='hidden';
+ // Chỉ ghi nhớ khi chủ động chọn. URL từ Sổ tay có ưu tiên cao hơn lưu trữ cục bộ.
+ function located(loc){
+  if(v3Touched||v3Entered)return;
+  const p=loc&&loc.parameter||{},all=loc&&loc.parameters||{};
+  if(Object.prototype.hasOwnProperty.call(p,'scgv')){
+   if(all.scgv&&all.scgv.length!==1){$('v3Status').textContent='Đường dẫn có nhiều mã giáo viên. Hãy mở lại từ Sổ tay.';return;}
+   const code=String(p.scgv||'').trim().toUpperCase();
+   if(code==='OWN'){v3Own();return;}
+   $('v3Code').value=code;v3Resolve(code,true);return;
+  }
+  try{const saved=SC_FREE_STORAGE.getItem(V3_ROUTE_KEY);if(saved&&v3Valid(saved)){$('v3Code').value=saved;$('v3Remember').checked=true;v3Resolve(saved,true);}}catch(e){}
+ }
+ // Google Apps Script URL API reads outer Web App URL, not sandbox iframe location.
+ try{if(window.google&&google.script&&google.script.url){google.script.url.getLocation(located);}}catch(e){}
+}
+
+document.querySelectorAll('#entry input,#entry select,#form input,#form select').forEach(el=>el.required=false);
+const entryForm=document.getElementById('form')||document.getElementById('entry');
+if(entryForm)entryForm.noValidate=true;
+const scNotice=document.createElement('div');
+scNotice.style.cssText='padding:12px 16px;margin:10px 0;background:#e4f5f0;color:#155b46;border-radius:12px;font-weight:700';
+scNotice.textContent='CHƠI TỰ DO · Không cần thông tin · Không gửi điểm hoặc xếp hạng';
+document.querySelector('main').prepend(scNotice);
+const back=document.createElement('a');back.href='../';back.textContent='← Về Sổ tay';back.style.cssText='display:inline-block;margin:8px 0;font-weight:700';scNotice.after(back);
+const rankButton=document.getElementById('rankButton');if(rankButton&&rankButton.parentElement)rankButton.parentElement.style.display='none';
+scEnter('','Chế độ tự do – chỉ xem điểm trong phiên này','');
+
+</script>
+</body>
+</html>
