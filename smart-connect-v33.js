@@ -1,4 +1,4 @@
-/* SMART CONNECT V3.3 - Cô Thùy Mến
+/* SMART CONNECT V3.4.1 - Cô Thùy Mến: chọn chế độ trong một cửa sổ
  * Bổ sung độc lập: không sửa data.js, app.js, các trò chơi hoặc đường link nguồn.
  * Chỉ chạy ở trang bài học đúng #lesson/1...17 và đúng URL links.game của bài.
  */
@@ -7,7 +7,7 @@
  if(window.__smartConnectV33Loaded)return;window.__smartConnectV33Loaded=true;
  const KEY='cm_sotay_teacher_v33',PARAM='scgv', valid=c=>c==='OWN'||/^[A-HJ-NP-Z2-9]{6}$/.test(c)||/^GV-[A-F0-9]{16}$/.test(c);
  const REG_URL="https://script.google.com/macros/s/AKfycbx0YFuqvu3WLYZrK2guJq-T5-gwTm5imDlhw04QutW-4PM93iSEckdxPB9Z_WZK_8PeDg/exec?sc_register=1";
- let memory='',pending=null,queued=false,dialog,promptCode,remember,status,originalFocus;
+ let memory='',pending=null,pendingLesson=0,queued=false,dialog,promptCode,remember,status,originalFocus;
  function read(store){try{return window[store].getItem(KEY)||'';}catch(e){return '';}}
  function write(store,val){try{if(val)window[store].setItem(KEY,val);else window[store].removeItem(KEY);}catch(e){}}
  function selection(){const v=memory||read('sessionStorage')||read('localStorage');return valid(v)?v:'';}
@@ -55,49 +55,89 @@
   // Only decorate matching anchors, preserve all other pages and links.
   for(const a of root.querySelectorAll('a[data-sc33-game]'))if(!matches.includes(a)){
    const base=a.dataset.sc33Game;if(base&&a.getAttribute('href')===a.dataset.sc33Routed)a.setAttribute('href',base);
-   delete a.dataset.sc33Game;delete a.dataset.sc33Routed;
+   delete a.dataset.sc33Game;delete a.dataset.sc33Routed;a.removeAttribute('aria-haspopup');
   }
   for(const a of matches){
    const href=routed(u,code);if(!a.dataset.sc33Game)a.dataset.sc33Game=u.href;
    a.dataset.sc33Routed=href;if(a.getAttribute('href')!==href)a.setAttribute('href',href);
   }
-  let b=root.querySelector('#sc33TeacherChoice');
-  let free=root.querySelector('#sc34Free');
-  if(!matches.length){if(b)b.remove();if(free)free.remove();return;}
-  const lesson=location.hash.match(/^#lesson\/(\d{1,2})$/);
-  if(!free){free=document.createElement('a');free.id='sc34Free';free.className='action secondary';free.target='_blank';free.rel='noopener noreferrer';free.textContent='Chơi tự do – không lưu kết quả ↗';free.style.cssText='display:block;width:100%;font-size:13px;padding:8px 12px;margin:5px 0 10px;white-space:normal;box-sizing:border-box';matches[0].after(free);}
-  const freeHref='free-play/bai'+String(+lesson[1]).padStart(2,'0')+'.html';
-  if(free.getAttribute('href')!==freeHref)free.href=freeHref;
-  if(!b){b=document.createElement('button');b.id='sc33TeacherChoice';b.type='button';b.className='action secondary';b.style.cssText='display:block;width:100%;font-size:13px;padding:8px 12px;margin:5px 0 10px;white-space:normal';b.addEventListener('click',()=>open(null,b));matches[0].after(b);}
-  const t=code?label(code)+' · Đổi GV':'Chọn giáo viên (một lần)';if(b.textContent!==t)b.textContent=t;
+  // No separate mode/teacher buttons alongside the existing game button.
+  for(const selector of ['#sc33TeacherChoice','#sc34Free']){
+   const old=root.querySelector(selector);if(old)old.remove();
+  }
+  for(const a of matches)if(a.getAttribute('aria-haspopup')!=='dialog')a.setAttribute('aria-haspopup','dialog');
  }
  function schedule(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;render();});}
+ function freeHref(n){
+  if(!Number.isInteger(n)||n<1||n>17)return null;
+  return new URL('free-play/bai'+String(n).padStart(2,'0')+'.html',location.href).href;
+ }
+ function launch(href){
+  const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';document.body.append(a);a.click();a.remove();
+ }
  function createDialog(){
   dialog=document.createElement('dialog');dialog.id='sc33Dialog';dialog.setAttribute('aria-labelledby','sc33Title');
-  dialog.style.cssText='border:1px solid #a5c6ce;border-radius:18px;padding:22px;max-width:min(440px,calc(100% - 36px));width:100%;background:#f7fbfd;color:#163b51;box-shadow:0 18px 48px #14374644;box-sizing:border-box';
-  dialog.innerHTML='<form id="sc33Form" style="display:grid;gap:12px"><h2 id="sc33Title" style="margin:0;font-size:1.35rem">Chọn giáo viên phụ trách</h2><p style="margin:0">Chọn một lần để mở 17 trò chơi. Kiểm tra tên giáo viên hiện trong trò chơi trước khi nhập thông tin học sinh.</p><button class="action" type="button" id="sc33Own">Cô Thùy Mến</button><label for="sc33Code" style="font-weight:700">Mã giáo viên khác (6 ký tự)</label><input id="sc33Code" maxlength="19" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ví dụ K7M2PQ" style="padding:12px;border:1px solid #abc6cf;border-radius:9px;font-size:18px;width:100%;box-sizing:border-box;text-transform:uppercase"><label style="display:flex;align-items:flex-start;gap:8px;font-size:14px"><input id="sc33Remember" type="checkbox"> Ghi nhớ trên thiết bị cá nhân (không chọn trên máy dùng chung)</label><p id="sc33Status" role="status" style="margin:0;color:#9d431c;font-size:14px"></p><button class="action" type="submit" id="sc33Submit">Xác nhận</button><a class="action secondary" id="sc33RegisterDialog" target="_blank" rel="noopener noreferrer" href="https://script.google.com/macros/s/AKfycbx0YFuqvu3WLYZrK2guJq-T5-gwTm5imDlhw04QutW-4PM93iSEckdxPB9Z_WZK_8PeDg/exec?sc_register=1">Đăng ký dành cho giáo viên ↗</a><button class="action secondary" type="button" id="sc33Cancel">Hủy</button></form>';
+  dialog.style.cssText='border:1px solid #a5c6ce;border-radius:18px;padding:22px;max-width:min(440px,calc(100% - 36px));width:100%;max-height:85vh;overflow:auto;background:#f7fbfd;color:#163b51;box-shadow:0 18px 48px #14374644;box-sizing:border-box';
+  dialog.innerHTML=`<h2 id="sc33Title" style="margin:0 0 12px;font-size:1.35rem">Chọn chế độ chơi</h2>
+  <div id="sc34Modes" style="display:grid;gap:12px">
+    <button class="action" id="sc34FreeMode" type="button" style="background:#176b52;color:white;text-align:left;width:100%;padding:14px;border-radius:12px;white-space:normal"><strong style="display:block;font-size:17px">🎮 Chơi tự do</strong><small style="display:block;font-weight:normal;line-height:1.4;margin-top:5px">Không nhập thông tin, có điểm và xem đáp án; không lưu kết quả.</small></button>
+    <button class="action secondary" id="sc34TeacherMode" type="button" style="text-align:left;width:100%;padding:14px;border-radius:12px;white-space:normal"><strong style="display:block;font-size:17px">👩‍🏫 Chơi theo giáo viên</strong><small style="display:block;font-weight:normal;line-height:1.4;margin-top:5px">Chọn giáo viên phụ trách, lưu kết quả và xếp hạng.</small></button>
+    <button class="action secondary" type="button" id="sc34Cancel">Hủy</button>
+  </div>
+  <form id="sc33Form" style="display:none;gap:12px">
+    <p style="margin:0;line-height:1.45">Chọn giáo viên phụ trách. Kiểm tra tên giáo viên trước khi nhập thông tin học sinh.</p>
+    <button class="action" type="button" id="sc34Resume" style="white-space:normal;display:none"></button>
+    <button class="action" type="button" id="sc33Own">Cô Thùy Mến</button>
+    <label for="sc33Code" style="font-weight:700">Mã giáo viên khác (6 ký tự)</label>
+    <input id="sc33Code" maxlength="19" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ví dụ K7M2PQ" style="padding:12px;border:1px solid #abc6cf;border-radius:9px;font-size:18px;width:100%;box-sizing:border-box;text-transform:uppercase">
+    <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px"><input id="sc33Remember" type="checkbox"> Ghi nhớ trên thiết bị cá nhân (không chọn trên máy dùng chung)</label>
+    <p id="sc33Status" role="status" style="margin:0;color:#9d431c;font-size:14px"></p>
+    <button class="action" type="submit" id="sc33Submit">Xác nhận và mở trò chơi</button>
+    <a class="action secondary" id="sc33RegisterDialog" target="_blank" rel="noopener noreferrer">Đăng ký dành cho giáo viên ↗</a>
+    <button class="action secondary" type="button" id="sc34Back">← Quay lại chọn chế độ</button>
+    <button class="action secondary" type="button" id="sc33Cancel">Hủy</button>
+  </form>`;
   document.body.append(dialog);promptCode=dialog.querySelector('#sc33Code');remember=dialog.querySelector('#sc33Remember');status=dialog.querySelector('#sc33Status');
+  dialog.querySelector('#sc33RegisterDialog').href=REG_URL;
+  dialog.querySelector('#sc34FreeMode').addEventListener('click',()=>{const href=freeHref(pendingLesson);if(!pending||!href)return;dialog.close();launch(href);});
+  dialog.querySelector('#sc34TeacherMode').addEventListener('click',showTeacher);
+  dialog.querySelector('#sc34Back').addEventListener('click',showModes);
+  dialog.querySelector('#sc34Resume').addEventListener('click',()=>{const c=selection();if(valid(c))finish(c);});
   dialog.querySelector('#sc33Own').addEventListener('click',()=>finish('OWN'));
   dialog.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const code=promptCode.value.trim().toUpperCase();if(code==='OWN'||!valid(code)){status.textContent='Nhập đúng 6 ký tự của mã GV (hoặc mã dài đã cấp).';return;}finish(code);});
-  dialog.querySelector('#sc33Cancel').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>{pending=null;if(originalFocus&&originalFocus.isConnected)originalFocus.focus();});
+  for(const id of ['#sc34Cancel','#sc33Cancel'])dialog.querySelector(id).addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>{if(dialog.open)return;pending=null;pendingLesson=0;if(originalFocus&&originalFocus.isConnected)originalFocus.focus();});
+ }
+ function showModes(){
+  dialog.querySelector('#sc33Title').textContent='Chọn chế độ chơi';
+  dialog.querySelector('#sc33Form').style.display='none';
+  dialog.querySelector('#sc34Modes').style.display='grid';
+  if(dialog.open)dialog.querySelector('#sc34FreeMode').focus();
+ }
+ function showTeacher(){
+  dialog.querySelector('#sc33Title').textContent='Chọn giáo viên phụ trách';
+  dialog.querySelector('#sc34Modes').style.display='none';
+  dialog.querySelector('#sc33Form').style.display='grid';
+  const c=selection();promptCode.value=c==='OWN'?'':c;remember.checked=!!read('localStorage');status.textContent='';
+  const resume=dialog.querySelector('#sc34Resume');
+  resume.style.display=c?'block':'none';resume.textContent=c?'Tiếp tục với '+label(c):'';
+  (c?resume:dialog.querySelector('#sc33Own')).focus();
  }
  function open(u,focus){
   if(!dialog)createDialog();if(dialog.open)return;
-  pending=u;originalFocus=focus;const c=selection();promptCode.value=c==='OWN'?'':c;remember.checked=!!read('localStorage');status.textContent='';dialog.querySelector('#sc33Submit').textContent=u?'Xác nhận và mở trò chơi':'Lưu giáo viên';
-  dialog.showModal();
+  pending=u;pendingLesson=Number((location.hash.match(/^#lesson\/(\d{1,2})$/)||[])[1]);originalFocus=focus;
+  showModes();dialog.showModal();
  }
  function finish(code){
-  const u=pending;choose(code,remember.checked);dialog.close();
-  if(u){const a=document.createElement('a');a.href=routed(u,code);a.target='_blank';a.rel='noopener noreferrer';document.body.append(a);a.click();a.remove();}
+  const u=pending;if(!u)return;
+  choose(code,remember.checked);dialog.close();launch(routed(u,code));
  }
  document.addEventListener('click',e=>{
   const a=e.target.closest&&e.target.closest('a[href]'),u=currentGame();if(!matchLink(a,u))return;
-  const code=selection();
-  if(!code){e.preventDefault();e.stopImmediatePropagation();open(u,a);return;}
-  const href=routed(u,code);if(a.getAttribute('href')!==href)a.setAttribute('href',href);
+  // Always ask for play mode, even with a remembered teacher. Preserve all other links.
+  e.preventDefault();e.stopImmediatePropagation();open(u,a);
  },true);
- window.addEventListener('hashchange',schedule);
+ window.addEventListener('hashchange',()=>{if(dialog&&dialog.open)dialog.close();schedule();});
  window.addEventListener('storage',e=>{if(e.key===KEY&&!read('sessionStorage')){memory='';schedule();}});
  const root=document.getElementById('view');if(root)new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
  render();

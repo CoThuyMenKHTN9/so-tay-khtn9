@@ -1,5 +1,5 @@
 {
-  "version": "2.8.9",
+  "version": "2.8.10",
   "releaseDate": "2026-12-30",
-  "notes": "SMART CONNECT V3.4 – bổ sung chơi tự do và bộ cài trực tuyến; giữ nguyên link trò chơi, dữ liệu và mã giáo viên."
+  "notes": "SMART CONNECT V3.4.1 – gộp chế độ chơi tự do và chơi theo giáo viên vào nút Trò chơi; giữ nguyên dữ liệu và kết nối."
 }
