@@ -1,5 +1,5 @@
 {
-  "version": "2.8.11",
+  "version": "2.8.12",
   "releaseDate": "2026-12-31",
-  "notes": "SMART CONNECT V3.4.2 – gộp cài đặt/đăng ký trong khu giáo viên; passcode chủ ứng dụng khi đổi mật khẩu trên thiết bị."
+  "notes": "SMART CONNECT V3.4.3 – cập nhật passcode chủ ứng dụng; giữ nguyên mật khẩu và chức năng."
 }
