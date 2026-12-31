@@ -1,4 +1,4 @@
-/* SMART CONNECT V3.4.2 - Cô Thùy Mến: chọn chế độ trong một cửa sổ
+/* SMART CONNECT V3.4.4 - Cô Thùy Mến: chọn chế độ trong một cửa sổ
  * Bổ sung độc lập: không sửa data.js, app.js, các trò chơi hoặc đường link nguồn.
  * Chỉ chạy ở trang bài học đúng #lesson/1...17 và đúng URL links.game của bài.
  */
@@ -7,6 +7,8 @@
  if(window.__smartConnectV33Loaded)return;window.__smartConnectV33Loaded=true;
  const KEY='cm_sotay_teacher_v33',PARAM='scgv', valid=c=>c==='OWN'||/^[A-HJ-NP-Z2-9]{6}$/.test(c)||/^GV-[A-F0-9]{16}$/.test(c);
  const REG_URL="https://script.google.com/macros/s/AKfycbx0YFuqvu3WLYZrK2guJq-T5-gwTm5imDlhw04QutW-4PM93iSEckdxPB9Z_WZK_8PeDg/exec?sc_register=1";
+ const RESULTS_URL=REG_URL.replace('?sc_register=1','?sc_results=1');
+ const OWNER_URL=REG_URL.replace('?sc_register=1','?giaovien=1');
  let memory='',pending=null,pendingLesson=0,queued=false,dialog,promptCode,remember,status,originalFocus;
  function read(store){try{return window[store].getItem(KEY)||'';}catch(e){return '';}}
  function write(store,val){try{if(val)window[store].setItem(KEY,val);else window[store].removeItem(KEY);}catch(e){}}
@@ -49,6 +51,16 @@
    install.textContent='⚙ Cài đặt và đăng ký giáo viên';install.setAttribute('aria-haspopup','dialog');
    install.addEventListener('click',()=>openInstall(install));actions.append(install);
   }
+  if(actions&&!root.querySelector('#sc344Results')){
+   const results=document.createElement('a');results.id='sc344Results';results.className='action secondary';
+   results.href=RESULTS_URL;results.target='_blank';results.rel='noopener noreferrer';
+   results.textContent='📊 Quản lý kết quả học sinh của tôi';actions.append(results);
+  }
+  if(actions&&!root.querySelector('#sc344Owner')){
+   const owner=document.createElement('button');owner.id='sc344Owner';owner.type='button';owner.className='action secondary';
+   owner.textContent='🔐 Quản trị hệ thống';owner.setAttribute('aria-haspopup','dialog');
+   owner.addEventListener('click',()=>openOwner(owner));actions.append(owner);
+  }
   const u=currentGame(),code=selection();
   const matches=u?[...root.querySelectorAll('a[href]')].filter(a=>matchLink(a,u)):[];
   // Only decorate matching anchors, preserve all other pages and links.
@@ -65,6 +77,49 @@
    const old=root.querySelector(selector);if(old)old.remove();
   }
   for(const a of matches)if(a.getAttribute('aria-haspopup')!=='dialog')a.setAttribute('aria-haspopup','dialog');
+ }
+ let ownerDialog,ownerFocus,ownerGeneration=0;
+ function openOwner(focus){
+  if(!window.TEACHER_AUTH?.isUnlocked())return;
+  if(!ownerDialog){
+   ownerDialog=document.createElement('dialog');ownerDialog.id='sc344OwnerDialog';
+   ownerDialog.setAttribute('aria-labelledby','sc344OwnerTitle');
+   ownerDialog.style.cssText='border:1px solid #a5c6ce;border-radius:18px;padding:22px;max-width:min(440px,calc(100% - 36px));width:100%;max-height:85vh;overflow:auto;background:#f7fbfd;color:#163b51;box-sizing:border-box';
+   ownerDialog.innerHTML=`<h2 id="sc344OwnerTitle" style="margin:0 0 12px;font-size:1.35rem">Quản trị hệ thống · Cô Thùy Mến</h2>
+   <p>Chỉ dành cho chủ hệ thống. Nhập passcode hiện tại, sau đó đăng nhập bằng mật khẩu quản trị chính thức.</p>
+   <form id="sc344OwnerForm" style="display:grid;gap:12px">
+   <label for="sc344PIN">Passcode chủ ứng dụng (6 số)</label>
+   <input id="sc344PIN" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" required style="padding:12px;width:100%;box-sizing:border-box;border:1px solid #abc6cf;border-radius:9px;font-size:18px">
+   <button class="action" type="submit" id="sc344Verify">Xác nhận passcode</button></form>
+   <p id="sc344OwnerStatus" role="status" style="color:#9d431c"></p>
+   <a id="sc344OwnerLink" class="action" target="_blank" rel="noopener noreferrer" style="display:none">Mở trung tâm quản trị chính thức ↗</a>
+   <button class="action secondary" id="sc344OwnerCancel" type="button">Đóng</button>`;
+   document.body.append(ownerDialog);
+   const form=ownerDialog.querySelector('#sc344OwnerForm'),pin=ownerDialog.querySelector('#sc344PIN'),status=ownerDialog.querySelector('#sc344OwnerStatus'),link=ownerDialog.querySelector('#sc344OwnerLink'),submit=ownerDialog.querySelector('#sc344Verify');
+   form.addEventListener('submit',async e=>{
+    e.preventDefault();if(submit.disabled)return;
+    const generation=ownerGeneration;submit.disabled=true;status.textContent='Đang kiểm tra…';link.style.display='none';link.removeAttribute('href');
+    try{
+     const ok=await window.TEACHER_AUTH.verifyOwnerPasscode(pin.value);
+     if(!ownerDialog.open||generation!==ownerGeneration)return;
+     if(ok&&window.TEACHER_AUTH.isUnlocked()){form.style.display='none';status.textContent='Passcode hợp lệ. Tiếp tục đăng nhập quản trị bằng mật khẩu chính thức.';link.href=OWNER_URL;link.style.display='block';link.focus();}
+     else{status.textContent='Passcode không đúng.';pin.focus();}
+    }catch(e){if(generation===ownerGeneration)status.textContent='Không kiểm tra được passcode. Thử tải lại Sổ tay.';}
+    finally{if(generation===ownerGeneration){pin.value='';submit.disabled=false;}}
+   });
+   link.addEventListener('click',()=>{setTimeout(()=>{if(ownerDialog.open)ownerDialog.close();},0);});
+   ownerDialog.querySelector('#sc344OwnerCancel').addEventListener('click',()=>ownerDialog.close());
+   ownerDialog.addEventListener('close',()=>{ownerGeneration++;pin.value='';link.removeAttribute('href');link.style.display='none';if(ownerFocus?.isConnected)ownerFocus.focus();});
+  }
+  if(!ownerDialog.open){
+   ownerGeneration++;ownerFocus=focus;
+   ownerDialog.querySelector('#sc344OwnerForm').style.display='grid';
+   ownerDialog.querySelector('#sc344PIN').value='';
+   ownerDialog.querySelector('#sc344OwnerStatus').textContent='';
+   ownerDialog.querySelector('#sc344Verify').disabled=false;
+   ownerDialog.querySelector('#sc344OwnerLink').style.display='none';
+   ownerDialog.showModal();
+  }
  }
  let installDialog,installFocus;
  function openInstall(focus){
@@ -155,7 +210,7 @@
   // Always ask for play mode, even with a remembered teacher. Preserve all other links.
   e.preventDefault();e.stopImmediatePropagation();open(u,a);
  },true);
- window.addEventListener('hashchange',()=>{if(dialog&&dialog.open)dialog.close();if(installDialog&&installDialog.open)installDialog.close();schedule();});
+ window.addEventListener('hashchange',()=>{if(dialog&&dialog.open)dialog.close();if(installDialog&&installDialog.open)installDialog.close();if(ownerDialog&&ownerDialog.open)ownerDialog.close();schedule();});
  window.addEventListener('storage',e=>{if(e.key===KEY&&!read('sessionStorage')){memory='';schedule();}});
  const root=document.getElementById('view');if(root)new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
  render();

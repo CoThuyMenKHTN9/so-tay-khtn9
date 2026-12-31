@@ -19,6 +19,10 @@ function getState(){try{let d=JSON.parse(localStorage.getItem(STORE));if(d&&/^[a
 function same(a,b){if(a.length!==b.length)return false;let n=0;for(let i=0;i<a.length;i++)n|=a.charCodeAt(i)^b.charCodeAt(i);return n===0}
 function isUnlocked(){try{return sessionStorage.getItem(UNLOCKED)==='1'}catch(e){return false}}
 async function verify(password){if(!password||!crypto?.subtle)return false;const target=getState();const value=await derive(password,target.salt);if(!same(value,target.digest))return false;try{sessionStorage.setItem(UNLOCKED,'1')}catch(e){}return true}
+async function verifyOwnerPasscode(passcode){
+ if(!isUnlocked()||typeof passcode!=='string'||!/^\d{6}$/.test(passcode)||!crypto?.subtle)return false;
+ return same(await derive(passcode,OWNER_SALT),OWNER_DIGEST);
+}
 async function change(oldPassword,newPassword,ownerPasscode){
  if(!isUnlocked()||typeof ownerPasscode!=='string'||!/^\d{6}$/.test(ownerPasscode)||typeof newPassword!=='string'||newPassword.length<8)return false;
  const ownerValue=await derive(ownerPasscode,OWNER_SALT);
@@ -27,5 +31,5 @@ async function change(oldPassword,newPassword,ownerPasscode){
  localStorage.setItem(STORE,JSON.stringify({salt,digest}));return true
 }
 function lock(){try{sessionStorage.removeItem(UNLOCKED)}catch(e){}}
-window.TEACHER_AUTH={verify,change,lock,isUnlocked};
+window.TEACHER_AUTH={verify,change,lock,isUnlocked,verifyOwnerPasscode};
 })();
